@@ -6,7 +6,7 @@
 // Блоки файла:
 //   • warmReviewsAvatars — фото аватаров в скрытом контейнере до появления ленты.
 //   • renderReviews — карточки из CONFIG.reviewsData, контейнер #reviews.
-//   • Две бегущие ленты: свайп, перетаскивание, пауза под курсором.
+//   • Две бегущие ленты: свайп, перетаскивание, инерция броска, пауза под курсором.
 //   • Раскрытие длинного отзыва и «Читать далее» (syncReviewsMore).
 //   • toggleReview зовётся из инлайн-onclick построенной разметки — только function.
 // ═══════════════════════════════════════════════════════════════════════
@@ -568,7 +568,8 @@ function resumeReviewsMarquee(card) {
    влево-вправо. Лента едет CSS-анимацией, поэтому сдвиг пальцем пишем в её фазу
    (animation-delay, см. setReviewColumnShift), а не отдельным свойством: фаза
    всегда остаётся внутри одного «круга» ленты, поэтому трек никогда не уезжает
-   за свои копии и справа не появляется пустота. На время касания лента стоит.
+   за свои копии и справа не появляется пустота. На время касания лента стоит,
+   а после отпускания катится дальше по инерции (startReviewFling).
    Жест определяем по преобладающей оси, вертикальная прокрутка страницы
    остаётся нативной (touch-action: pan-y в css/style). */
 const REVIEW_SWIPE_AXIS_THRESHOLD = 12; // px: отсекает дрожание пальца при тапе
@@ -577,6 +578,113 @@ const REVIEW_SWIPE_GAIN = 1.4; // усиление свайпа: палец 100 
    браузерного порога скролла (~8 px), иначе страница «уедет» вместе с лентой
    и её инерция съест первый тап после свайпа (см. touchmove ниже). */
 const REVIEW_SWIPE_SCROLL_CANCEL = 6;
+
+/* Инерция броска (startReviewFling): лента едет дальше со скоростью указателя
+   и плавно сходится к обычной скорости CSS-анимации. REVIEW_FLING_TAU —
+   постоянная затухания (с): больше — дольше «докат». REVIEW_FLING_MAX — потолок
+   скорости броска (px/с): страховка от аномалий в событиях, обычный даже очень
+   резкий флик под него не попадает и скорости на отпускании не теряет.
+   REVIEW_FLING_SETTLE — доля обычной скорости, при которой догон заканчивается
+   и ход отдаётся CSS. REVIEW_FLING_MIN — доля обычной скорости, ниже которой
+   броска нет: ленту отпустили почти на месте, её сразу ведёт CSS. */
+const REVIEW_FLING_TAU = 0.35;
+const REVIEW_FLING_MAX = 8000;
+const REVIEW_FLING_SETTLE = 0.12;
+const REVIEW_FLING_MIN = 1.2;
+
+// Кадр идущего догона: один на ленту, чтобы новый жест мог его оборвать.
+const reviewFlingRaf = new WeakMap();
+
+/* Замер скорости указателя для броска — окно последних движений, как у
+   системного флинга: скорость берётся по крайним точкам окна, а не сглаживанием
+   от нуля. Иначе короткий резкий флик успевал «разогнать» оценку лишь до части
+   реальной скорости, и лента в момент отпускания резко теряла ход.
+   REVIEW_VELOCITY_WINDOW — глубина окна (ms). REVIEW_VELOCITY_GAP — пауза, после
+   которой считаем, что ленту держали на месте: скорость нулевая. */
+const REVIEW_VELOCITY_WINDOW = 100; // ms
+const REVIEW_VELOCITY_GAP = 120;    // ms
+
+// gain — усиление жеста (свайп 1.4, мышь 1): скорость считается в тех же px,
+// что и сдвиг ленты.
+function createReviewVelocityMeter(gain) {
+  let samples = [];
+  return {
+    reset(x, time) {
+      samples = [{ x, t: time }];
+    },
+    push(x, time) {
+      const last = samples[samples.length - 1];
+      if (!last) { samples = [{ x, t: time }]; return; }
+      if (time - last.t > REVIEW_VELOCITY_GAP) { samples = [{ x, t: time }]; return; }
+      samples.push({ x, t: time });
+      // Держим окно: из старья остаётся одна точка перед его началом — по ней
+      // и считается средняя скорость на краю окна.
+      while (samples.length > 2 && time - samples[1].t > REVIEW_VELOCITY_WINDOW) samples.shift();
+    },
+    value(time) {
+      const last = samples[samples.length - 1];
+      if (!last || time - last.t > REVIEW_VELOCITY_GAP) return 0;
+      const first = samples[0];
+      const dt = last.t - first.t;
+      if (dt <= 0) return 0;
+      return (last.x - first.x) / dt * 1000 * gain;
+    }
+  };
+}
+
+// Инерция броска: положение ленты дальше двигает animation-delay (тот же приём,
+// что у жеста), а скорость плавно сходится от скорости броска к обычной скорости
+// анимации. Пока идёт догон, CSS-анимация стоит (css/style → .nr-flinging).
+// Когда разница с обычной скоростью меньше порога, класс снимается: delay уже
+// стоит на месте, и лента продолжает бесконечный ход без рывка.
+// velocity — скорость броска в px/с (плюс — вправо); base — положение ленты в
+// начале жеста (getReviewTrackBase).
+function startReviewFling(marquee, track, velocity, span, duration, base) {
+  cancelReviewFling(marquee);
+  if (!span || !duration) return;
+
+  const baseSpeed = span / duration; // обычная скорость ленты, px/с
+  const direction = marquee.classList.contains('is-reverse') ? 1 : -1;
+  const speed = Math.max(-REVIEW_FLING_MAX, Math.min(REVIEW_FLING_MAX, velocity));
+  // Бросок не сильнее обычного хода — например, ленту отпустили почти на месте:
+  // догонять нечего, дальше её ведёт CSS со своей скоростью.
+  if (Math.abs(speed) <= baseSpeed * REVIEW_FLING_MIN) return;
+  let moveSpeed = speed;
+
+  // Стартуем оттуда, где лента стоит сейчас: за жест её уже сдвинули от
+  // base.offset, а computed transform у стоящей анимации — это и есть текущий
+  // сдвиг. От base.offset лента прыгнула бы назад в начало жеста.
+  let shift = wrapReviewColumnShift(getReviewTrackOffset(track), span);
+  let last = 0; // первый кадр только задаёт отсчёт — без лишнего шага на отпускании
+  marquee.classList.add('nr-flinging');
+
+  const step = (now) => {
+    // Скачок кадра (вкладка была свёрнута, долгий кадр на резком флике) не
+    // должен дёргать ленту: шаг ограничен, а первый кадр движения не даёт.
+    const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
+    last = now;
+    moveSpeed = direction * baseSpeed + (moveSpeed - direction * baseSpeed) * Math.exp(-dt / REVIEW_FLING_TAU);
+    shift = wrapReviewColumnShift(shift + moveSpeed * dt, span);
+    setReviewColumnShift(marquee, track, shift, span, duration, base);
+
+    if (Math.abs(moveSpeed - direction * baseSpeed) > baseSpeed * REVIEW_FLING_SETTLE &&
+        !marquee.closest('.nr-off')) {
+      reviewFlingRaf.set(marquee, requestAnimationFrame(step));
+    } else {
+      cancelReviewFling(marquee);
+    }
+  };
+
+  reviewFlingRaf.set(marquee, requestAnimationFrame(step));
+}
+
+// Обрывает догон: секция ушла с экрана, новый жест, повторный бросок.
+function cancelReviewFling(marquee) {
+  const raf = reviewFlingRaf.get(marquee);
+  if (raf) cancelAnimationFrame(raf);
+  reviewFlingRaf.delete(marquee);
+  marquee.classList.remove('nr-flinging');
+}
 
 // Есть сенсорный ввод (телефон, планшет, тач-экран ноутбука)? Свайп колонок
 // включаем только для него: там, где есть мышь, колонку ведёт сама лента.
@@ -653,6 +761,8 @@ function initReviewSwipe() {
 
     marquee.classList.add('nr-swipeable'); // touch-action: pan-y (css/style)
 
+    const meter = createReviewVelocityMeter(REVIEW_SWIPE_GAIN); // скорость пальца для броска
+
     let span = 0;       // половина трека = один «круг» ленты
     let duration = 0;   // ход ленты в секундах (css/style → animation)
     let base = { offset: 0, delay: 0 }; // положение ленты в начале касания
@@ -673,6 +783,7 @@ function initReviewSwipe() {
     }, true);
 
     marquee.addEventListener('touchstart', (event) => {
+      cancelReviewFling(marquee); // новое касание останавливает инерцию
       const touch = event.changedTouches[0];
       startX = touch.clientX;
       startY = touch.clientY;
@@ -680,6 +791,7 @@ function initReviewSwipe() {
       axis = null;
       span = track.scrollWidth / 2; // копии ленты одинаковые: половина — «круг»
       duration = getReviewMarqueeDuration(track);
+      meter.reset(touch.clientX, performance.now());
     }, { passive: true });
 
     marquee.addEventListener('touchmove', (event) => {
@@ -687,6 +799,7 @@ function initReviewSwipe() {
       const touch = event.changedTouches[0];
       const dx = touch.clientX - startX;
       const dy = touch.clientY - startY;
+      meter.push(touch.clientX, performance.now());
 
       // Ось жеста определяем один раз по первым сантиметрам движения.
       // Пауза и замер — только здесь: при вертикальной прокрутке страницы лента
@@ -715,12 +828,13 @@ function initReviewSwipe() {
       setReviewColumnShift(marquee, track, wrapReviewColumnShift(dragShift + lastDx, span), span, duration, base);
     }, { passive: false });
 
-    // Палец ушёл: лента продолжает ход с того места, где её оставили,
-    // и клик после жеста гасим.
+    // Палец ушёл: лента едет дальше по инерции и плавно сходится к обычной
+    // скорости своей анимации (startReviewFling), а клик после жеста гасим.
     const finishSwipe = () => {
       if (axis === 'x') {
         swiped = true;
         setTimeout(() => { swiped = false; }, 400);
+        startReviewFling(marquee, track, meter.value(performance.now()), span, duration, base);
       }
       marquee.classList.remove('nr-dragging');
       axis = null;
@@ -753,6 +867,8 @@ function initReviewDrag() {
 
     marquee.classList.add('nr-draggable'); // cursor: grab (css/style)
 
+    const meter = createReviewVelocityMeter(1); // скорость курсора для броска
+
     let span = 0;         // половина трека = один «круг» ленты
     let duration = 0;     // ход ленты в секундах (css/style → animation)
     let base = { offset: 0, delay: 0 }; // положение ленты в начале нажатия
@@ -780,6 +896,7 @@ function initReviewDrag() {
       // Кнопку отпустили вне окна — pointerup мог не дойти, завершаем сами
       if (!event.buttons) { finishDrag(event); return; }
       const dx = event.clientX - startX;
+      meter.push(event.clientX, performance.now());
       if (!dragging) {
         if (Math.abs(dx) < REVIEW_DRAG_THRESHOLD) return;
         dragging = true;
@@ -789,16 +906,22 @@ function initReviewDrag() {
       setReviewColumnShift(marquee, track, wrapReviewColumnShift(dragShift + lastDx, span), span, duration, base);
     };
 
-    // Кнопка отпущена или указатель потерян: лента продолжает ход с того места,
-    // где её оставили (фаза анимации уже стоит на нём).
+    // Кнопка отпущена или указатель потерян: лента уезжает по инерции и плавно
+    // сходится к обычной скорости своей анимации (startReviewFling).
     const finishDrag = (event) => {
       if (event && event.pointerId !== pointerId) return;
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', finishDrag);
       window.removeEventListener('pointercancel', finishDrag);
       pointerId = null;
+      if (!dragging) {
+        marquee.classList.remove('nr-dragging');
+        return;
+      }
+      // Сначала бросок (он вешает свою паузу .nr-flinging), потом снимаем паузу
+      // перетаскивания — иначе лента успела бы дёрнуться на кадр.
+      startReviewFling(marquee, track, meter.value(performance.now()), span, duration, base);
       marquee.classList.remove('nr-dragging');
-      if (!dragging) return;
       dragging = false;
       dragged = true;
       setTimeout(() => { dragged = false; }, 400);
@@ -812,10 +935,13 @@ function initReviewDrag() {
       span = track.scrollWidth / 2; // копии ленты одинаковые: половина — «круг»
       if (!span) return;
       duration = getReviewMarqueeDuration(track);
+      // Новое нажатие останавливает прежний догон: дальше лента снова под рукой.
+      cancelReviewFling(marquee);
       pointerId = event.pointerId;
       startX = event.clientX;
       lastDx = 0;
       dragging = false;
+      meter.reset(event.clientX, performance.now());
       // Класс сразу: лента стоит под нажатием, а текст карточки не выделяется
       // мышью ещё до того, как стало ясно, тянут её или просто кликают.
       // Замер — после класса, чтобы лента не успела уехать на кадр.

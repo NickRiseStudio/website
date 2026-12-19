@@ -78,11 +78,13 @@ const CONFIG = {
         aboutPhotoBadge: 'Обо мне'
       },
       player: {
-        title: 'Слушай разницу',
+        title: 'Примеры сведения',
         langRuBtn: 'На русском',
         langEnBtn: 'На английском',
-        beforeLabel: 'BEFORE (MIX)',
-        afterLabel: 'AFTER (MASTERED)',
+        // Подписи переключателя в нижнем пульте (.deck-text-before/after).
+        // Ширину кнопок задают min-width, а не длина подписи — css/style/13-switchers.css.
+        beforeLabel: 'ДО',
+        afterLabel: 'ПОСЛЕ',
         prevBtn: 'Назад',
         nextBtn: 'Вперед',
         audioError: 'Не удалось загрузить файл трека. Проверьте соединение и нажмите на трек ещё раз.',
@@ -385,8 +387,8 @@ const CONFIG = {
         title: 'Hear the Difference',
         langRuBtn: 'In Russian',
         langEnBtn: 'In English',
-        beforeLabel: 'BEFORE (MIX)',
-        afterLabel: 'AFTER (MASTERED)',
+        beforeLabel: 'BEFORE',
+        afterLabel: 'AFTER',
         prevBtn: 'Previous',
         nextBtn: 'Next',
         audioError: 'Could not load the track file. Check your connection and tap the track again.',

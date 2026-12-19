@@ -930,7 +930,7 @@
     lockViewportHeight();
   }
 
-  /* ═══ СЕКЦИЯ «СЛУШАЙ РАЗНИЦУ» (A/B): эквалайзер на фоне (css/anim/06-tracks.css) ═══ */
+  /* ═══ СЕКЦИЯ «ПРИМЕРЫ СВЕДЕНИЯ» (A/B): эквалайзер на фоне (css/anim/06-tracks.css) ═══ */
 
   /* playerVisible по умолчанию false: пока отложенная инициализация не
      создаст canvas и IntersectionObserver (после load), считаем, что секции
@@ -2373,7 +2373,7 @@
     safe(function () { updateEngine(now, dt); });
     safe(syncBodyState);
     if (!isModalOpen) {
-      /* фоновый эквалайзер в секции «Слушай разницу» — энергосберегающий режим в паузе */
+      /* фоновый эквалайзер в секции «Примеры сведения» — энергосберегающий режим в паузе */
       var eqInterval = !Engine.playing ? 65 : (LITE ? 50 : 25);
       if (now - lastPlayerEq > eqInterval) {
         lastPlayerEq = now;

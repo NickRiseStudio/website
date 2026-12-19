@@ -180,7 +180,7 @@ function initPlayerGsapAnimation() {
     if (paginationContainer) gsap.set(paginationContainer, { y: 16, opacity: 0 });
   }
 
-  // 1. SECTION HEADER TIMELINE (Title "Слушай разницу")
+  // 1. SECTION HEADER TIMELINE (Title "Примеры сведения")
   // Всплывает один раз при пересечении 88% и больше не прячется.
   if (sectionHeader) {
     const headerTl = gsap.timeline({

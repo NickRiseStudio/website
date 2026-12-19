@@ -107,6 +107,12 @@
 
 .nr-marquee.nr-dragging .nr-marquee-track { animation-play-state: paused; }
 
+/* Инерция броска (класс вешает js/reviews.js → startReviewFling): пока лента
+   догоняет скорость броска, её собственная анимация стоит, а положение ведёт
+   тот же animation-delay, что и у жеста. В конце хода класс снимается и лента
+   продолжает бесконечное движение от текущей точки. */
+.nr-marquee.nr-flinging .nr-marquee-track { animation-play-state: paused; }
+
 @keyframes nrMarqueeLeft {
   from { transform: translate3d(0, 0, 0); }
   to   { transform: translate3d(-50%, 0, 0); }
