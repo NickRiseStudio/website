@@ -1873,23 +1873,28 @@ function createTrackCard(track, { isVerticalView, currentDevice, withId = true, 
   // Подпись вида: структура карточки у видов разная, и renderTrackList по этой
   // подписи понимает, можно ли переиспользовать готовый DOM (см. canReuseDOM).
   itemCard.setAttribute('data-view', isVerticalView ? 'vertical' : 'row');
+  // Выбранный трек: фон — класс nr-track-selected (css/anim/06-tracks.css: утилиты
+  // bg-[#1A1F2B] в собранном tailwind.css нет), рамка карточки — сплошной янтарь
+  // (border-amber-500), той же яркости, что была у рамки обложки; сама обложка
+  // больше не подсвечивается.
   itemCard.className = (isVerticalView
     ? `p-3 rounded-2xl border transition-all duration-300 cursor-pointer flex flex-col gap-3 group ${
         isSelected
-          ? 'bg-[#1A1F2B] border-amber-500/60 shadow-lg shadow-amber-500/10'
+          ? 'nr-track-selected border-amber-500 shadow-lg shadow-amber-500/10'
           : 'bg-[#0B0E15] border-gray-800/80 hover:border-amber-500/40 hover:bg-[#0F131E]'
       }`
     : `p-4 rounded-2xl border transition-all duration-300 cursor-pointer flex items-center justify-between gap-3.5 group ${
         isSelected
-          ? 'bg-[#1A1F2B] border-amber-500/60 shadow-lg shadow-amber-500/10'
+          ? 'nr-track-selected border-amber-500 shadow-lg shadow-amber-500/10'
           : 'bg-[#0B0E15] border-gray-800/80 hover:border-amber-500/40 hover:bg-[#0F131E]'
       }`
   );
 
+  // Рамка обложки одна на все состояния: подсветку контура обложки убрали.
   const trackCoverBox = document.createElement('div');
   trackCoverBox.className = (isVerticalView
-    ? `track-cover-box relative w-full aspect-square rounded-xl overflow-hidden flex-shrink-0 border transition-colors duration-300 ${isSelected ? 'border-amber-500' : 'border-gray-800'}`
-    : `track-cover-box relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden flex-shrink-0 border transition-colors duration-300 ${isSelected ? 'border-amber-500' : 'border-gray-800'}`
+    ? 'track-cover-box relative w-full aspect-square rounded-xl overflow-hidden flex-shrink-0 border transition-colors duration-300 border-gray-800'
+    : 'track-cover-box relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden flex-shrink-0 border transition-colors duration-300 border-gray-800'
   );
 
   const coverImg = document.createElement('img');
@@ -2054,12 +2059,12 @@ function renderTrackList(animate = false) {
       itemCard.className = (isVerticalView
         ? `p-3 rounded-2xl border transition-all duration-300 cursor-pointer flex flex-col gap-3 group ${
             isSelected 
-              ? 'bg-[#1A1F2B] border-amber-500/60 shadow-lg shadow-amber-500/10' 
+              ? 'nr-track-selected border-amber-500 shadow-lg shadow-amber-500/10' 
               : 'bg-[#0B0E15] border-gray-800/80 hover:border-amber-500/40 hover:bg-[#0F131E]'
           }`
         : `p-4 rounded-2xl border transition-all duration-300 cursor-pointer flex items-center justify-between gap-3.5 group ${
             isSelected 
-              ? 'bg-[#1A1F2B] border-amber-500/60 shadow-lg shadow-amber-500/10' 
+              ? 'nr-track-selected border-amber-500 shadow-lg shadow-amber-500/10' 
               : 'bg-[#0B0E15] border-gray-800/80 hover:border-amber-500/40 hover:bg-[#0F131E]'
           }`
       );
@@ -2067,8 +2072,8 @@ function renderTrackList(animate = false) {
       const coverBox = itemCard.querySelector('.track-cover-box');
       if (coverBox) {
         coverBox.className = (isVerticalView
-          ? `track-cover-box relative w-full aspect-square rounded-xl overflow-hidden flex-shrink-0 border transition-colors duration-300 ${isSelected ? 'border-amber-500' : 'border-gray-800'}`
-          : `track-cover-box relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden flex-shrink-0 border transition-colors duration-300 ${isSelected ? 'border-amber-500' : 'border-gray-800'}`
+          ? 'track-cover-box relative w-full aspect-square rounded-xl overflow-hidden flex-shrink-0 border transition-colors duration-300 border-gray-800'
+          : 'track-cover-box relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden flex-shrink-0 border transition-colors duration-300 border-gray-800'
         );
       }
 

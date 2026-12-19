@@ -1825,7 +1825,11 @@
       </div>
     </div>
 
-    <div class="hidden sm:flex max-w-7xl mx-auto px-5 py-3 items-center justify-between gap-4">
+    <!-- Ряд пульта на планшете и компьютере. Класс nr-deck-row на широких
+         экранах превращает его в сетку «1fr auto 1fr» — блок кнопок
+         «назад / play / вперёд» встаёт ровно по центру
+         (css/style/10-player-bar.css, группы 3 и 5). -->
+    <div class="nr-deck-row hidden sm:flex max-w-7xl mx-auto px-5 py-3 items-center justify-between gap-4">
       
       <!-- Слева: информация о треке -->
       <div class="flex items-center gap-3.5 min-w-0 flex-1 justify-start">

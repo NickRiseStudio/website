@@ -228,6 +228,18 @@
   #btnLangEn {
     width: 38px;
   }
+
+  /* Точки-светодиоды в кнопках BEFORE / AFTER: прибиты к левому краю кнопки
+     (12px = её px-3), подпись остаётся по центру. Раньше точка стояла в потоке
+     (justify-center) и при смене языка уезжала вслед за длиной подписи
+     «BEFORE» ⇄ «ДО». Телефон (`.deck-source-mobile`) не затронут. */
+  .deck-source-desktop .deck-led-before,
+  .deck-source-desktop .deck-led-after {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
 }
 
 /* ═══ 5. ПЛАНШЕТ (640–1023.98px) ════════════════════════════════════════════ */

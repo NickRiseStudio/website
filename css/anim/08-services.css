@@ -120,6 +120,9 @@
   inset: 0;
   background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.7) 50%, transparent 60%);
   background-size: 250% 100%;
+  /* Без повтора: иначе копия полосы из соседнего тайла стоит у правого края
+     плашки в паузе между пролётами (см. @keyframes nrBadgeShine). */
+  background-repeat: no-repeat;
   animation: nrBadgeShine 3.4s ease-in-out infinite;
 }
 
@@ -128,12 +131,13 @@
   85%, 100% { background-position: -70% 0; }
 }
 
-/* Галочки списка — яркий изумрудный студийный акцент */
+/* Галочки списка — яркий изумрудный студийный акцент (без свечения:
+   drop-shadow на каждой галочке — 12 размытий в карточках — тормозил
+   прокрутку секции на телефонах). */
 #servicesContainer li svg,
 #servicesContainer .service-check-icon {
   color: #34D399 !important;
   stroke: #34D399 !important;
-  filter: drop-shadow(0 0 5px rgba(52, 211, 153, 0.45));
   overflow: visible;
   flex-shrink: 0;
 }

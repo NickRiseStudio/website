@@ -224,7 +224,7 @@ function renderServices() {
 
     let featuresHtml = features.map(f => `
       <li class="service-feature-item flex items-start gap-3 text-sm text-gray-300">
-        <svg class="service-check-icon w-4 h-4 text-emerald-400 flex-shrink-0 mt-1 drop-shadow-[0_0_6px_rgba(52,211,153,0.5)]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <svg class="service-check-icon w-4 h-4 text-emerald-400 flex-shrink-0 mt-1" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <polyline points="20 6 9 17 4 12"></polyline>
         </svg>
         <span class="service-feature-text leading-relaxed">${f}</span>
@@ -261,7 +261,7 @@ function renderServices() {
     const backBtnText = resolveDeviceText(t.services.backBtn, currentDevice);
     const backFeaturesHtml = features.map(f => `
       <li class="service-feature-item flex items-start gap-3 text-sm text-gray-300">
-        <svg class="service-check-icon w-4 h-4 text-emerald-400 flex-shrink-0 mt-1 drop-shadow-[0_0_6px_rgba(52,211,153,0.5)]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <svg class="service-check-icon w-4 h-4 text-emerald-400 flex-shrink-0 mt-1" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <polyline points="20 6 9 17 4 12"></polyline>
         </svg>
         <span class="service-feature-text leading-relaxed">${f}</span>

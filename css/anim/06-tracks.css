@@ -110,6 +110,15 @@
   100% { background-position: -55% 0; opacity: 0; }
 }
 
+/* Фон выбранного трека. Класс nr-track-selected ставит js/player-ui.js →
+   createTrackCard и renderTrackList. Утилиты bg-[#1A1F2B] в собранном
+   tailwind.css нет (в JS это единственное место с таким классом), поэтому фон
+   задаём здесь: без него карточка выбранного трека становилась прозрачной. */
+#trackListContainer > div.nr-track-selected,
+.track-peek-panel > div.nr-track-selected {
+  background-color: #1A1F2B;
+}
+
 /* Активный трек */
 #trackListContainer > div.nr-live img { transform: none; }
 
