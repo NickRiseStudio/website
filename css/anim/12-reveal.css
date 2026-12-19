@@ -52,6 +52,22 @@
 .nr-off .nr-eqline circle,
 .nr-off #servicesContainer li { animation-play-state: running !important; }
 
+/* ═══ ЭКОНОМИЯ РЕСУРСОВ — ДЕКОРАЦИИ СЕКЦИИ, КОТОРАЯ ДАЛЕКО ЗА ЭКРАНОМ ═════════
+   Класс nr-anim-idle вешает animations.js → initDecorGate на #services, #kb и
+   #player, пока они вне экрана с запасом 600px. Гасим только вечные
+   декоративные циклы, а не секцию целиком: у .nr-off пауза снимается рывком
+   в кадр входа (см. комментарий про #player в animations.js), а эти элементы
+   просыпаются за 600px до экрана и вход не меняют. Без этого списка пульсы
+   CTA и блик бейджа крутятся всё время — #services и #kb в гейт не входят,
+   а #player на телефоне из него выведен намеренно. */
+.nr-anim-idle .nr-calc-cta,
+.nr-anim-idle .nr-calc-cta::before,
+.nr-anim-idle .nr-calc-cta::after,
+.nr-anim-idle .popular-badge::after,
+.nr-anim-idle .popular-rack-card::before,
+.nr-anim-idle .nr-current,
+.nr-anim-idle .nr-eqbars i { animation-play-state: paused !important; }
+
 footer,
 footer p {
   opacity: 1 !important;

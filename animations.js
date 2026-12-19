@@ -789,6 +789,13 @@
      он прозрачен; если файл не загрузился — кадр в смене не участвует, и
      слайдшоу идёт по загрузившимся.
 
+     ЦЕПОЧКА, А НЕ ЗАЛП. Раньше все четыре кадра запрашивались сразу после
+     load: ~600 КБ и декод четырёх полноэкранных картинок стартовали ровно в
+     тот момент, когда пользователь делал первый свайп, — на холодном заходе
+     это давало рывки. Теперь следующий кадр просится, пока показан текущий:
+     та же смена 1 → 2 → 3 → 4 → 5, но без залпа, и первый переход случается
+     раньше — ждать последний кадр больше не нужно.
+
      REDUCED («уменьшить движение»): смены нет вовсе — остаётся кадр 1. */
   var HERO_SLIDE_MS = 6000;   /* сколько кадр держится на экране */
 
@@ -799,47 +806,58 @@
     if (slides.length < 2 || REDUCED) return;
 
     var usable = [true];   /* кадр 1 (из разметки) рабочий всегда */
-    var waiting = 0;
+    var nextSlot = 1;      /* какой кадр просим следующим */
+    var current = 0;       /* индекс текущего кадра в списке показываемых */
+    var timer = null;      /* интервал смены: заводим с первым готовым кадром */
+
+    /* Показываемые кадры собираются на каждый шаг. usable растёт только в
+       конец, поэтому индексы уже показанных кадров не сдвигаются. */
+    function frames() {
+      var out = [];
+      for (var k = 0; k < slides.length; k++) {
+        if (usable[k]) out.push(slides[k]);
+      }
+      return out;
+    }
+
+    function step() {
+      var list = frames();
+      if (list.length < 2) return;
+      if (current >= list.length) current = 0;
+      list[current].classList.remove('is-active');
+      current = (current + 1) % list.length;
+      list[current].classList.add('is-active');
+      /* Пока новый кадр на экране — тянем следующий. */
+      loadNext();
+    }
+
+    function loadNext() {
+      if (nextSlot >= slides.length) return;
+      var slot = nextSlot++;
+      var slide = slides[slot];
+      var src = slide.getAttribute('data-bg');
+      if (!src) { loadNext(); return; }
+      var probe = new Image();
+      probe.onload = function () {
+        slide.style.backgroundImage = 'url("' + src + '")';
+        usable[slot] = true;
+        start();
+      };
+      probe.onerror = loadNext;
+      probe.src = src;
+    }
 
     function start() {
-      var frames = [];
-      for (var k = 0; k < slides.length; k++) {
-        if (usable[k]) frames.push(slides[k]);
-      }
-      if (frames.length < 2) return;
-      var index = 0;
-      setInterval(function () {
+      if (timer !== null) return;
+      timer = setInterval(function () {
         /* «Уменьшить движение» включили уже после старта — смена замирает
            на текущем кадре (REDUCED обновляет подписка выше по файлу). */
         if (REDUCED) return;
-        frames[index].classList.remove('is-active');
-        index = (index + 1) % frames.length;
-        frames[index].classList.add('is-active');
+        step();
       }, HERO_SLIDE_MS);
     }
 
-    /* Ждём последний кадр: пока очередь не опустела, смену не начинаем —
-       иначе первые переключения пришлись бы на ещё не загруженные кадры. */
-    function done() {
-      if (--waiting > 0) return;
-      start();
-    }
-
-    for (var i = 1; i < slides.length; i++) {
-      (function (slide, slot) {
-        var src = slide.getAttribute('data-bg');
-        if (!src) return;
-        waiting++;
-        var probe = new Image();
-        probe.onload = function () {
-          slide.style.backgroundImage = 'url("' + src + '")';
-          usable[slot] = true;
-          done();
-        };
-        probe.onerror = done;
-        probe.src = src;
-      })(slides[i], i);
-    }
+    loadNext();
   }
 
   function initHero() {
@@ -2175,6 +2193,25 @@
     });
   }
 
+  /* Декор секций, уехавших далеко за экран: гасим не секцию целиком, а только
+     её вечные циклы — пульсы CTA, блик бейджа, ауру популярной карточки, рамку
+     активного трека и эквалайзер. Причина та же, что в комментарии про #player
+     выше: снятие паузы у всей секции даёт рывок в кадр входа. Здесь пауза
+     снимается за 600px до экрана и только у нескольких элементов, поэтому вход
+     не меняется. #services и #kb в общем гейте (.nr-off) не участвуют вовсе,
+     а #player на телефоне из него выведен — эти циклы раньше крутились всегда. */
+  function initDecorGate() {
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (ents) {
+      ents.forEach(function (en) {
+        en.target.classList.toggle('nr-anim-idle', !en.isIntersecting);
+      });
+    }, { rootMargin: '600px 0px' });
+    $$('#services, #kb, #player').forEach(function (n) {
+      if (n) io.observe(n);
+    });
+  }
+
   /* ═══ СИНХРОНИЗАЦИЯ СОСТОЯНИЙ ═══════════════════════════════════════════ */
 
   var lastPlaying = null, lastSource = null;
@@ -2239,7 +2276,11 @@
       swaySpd: 0.15 + Math.random() * 0.25,
       phase: Math.random() * DUST_TAU,
       flickSpd: 0.4 + Math.random() * 0.9,
-      flickPhase: Math.random() * DUST_TAU
+      flickPhase: Math.random() * DUST_TAU,
+      /* Прошлый кадр: что стирать перед отрисовкой (см. drawDust). */
+      px: 0,
+      py: 0,
+      pg: 0
     };
   }
 
@@ -2286,11 +2327,21 @@
     dustPrev = now;
 
     var ctx = dustCanvas.ctx, w = dustCanvas.w, h = dustCanvas.h;
-    ctx.clearRect(0, 0, w, h);
     var t = now / 1000;
+    var i, p;
 
-    for (var i = 0; i < dustParticles.length; i++) {
-      var p = dustParticles[i];
+    /* Стираем только прямоугольники прошлого кадра, а не весь слой: полный
+       clearRect заставлял браузер перезаливать весь fixed-холст (~3–8 МБ на
+       кадр на телефоне) каждые 90 мс. Прохода два, потому что ореолы соседей
+       перекрываются — иначе стирание одного срезало бы уже нарисованного
+       соседа. */
+    for (i = 0; i < dustParticles.length; i++) {
+      p = dustParticles[i];
+      if (p.pg) ctx.clearRect(p.px - p.pg - 1, p.py - p.pg - 1, p.pg * 2 + 2, p.pg * 2 + 2);
+    }
+
+    for (i = 0; i < dustParticles.length; i++) {
+      p = dustParticles[i];
       /* Вверх по экрану = дальше от нижней кромки слоя. */
       p.d += p.sp * dt;
       if (p.d > h + p.glow * 2) {        /* ушла за верх — возвращаем снизу */
@@ -2302,6 +2353,9 @@
       var flick = 0.7 + 0.3 * Math.sin(t * p.flickSpd + p.flickPhase);
       ctx.globalAlpha = p.alpha * flick;
       ctx.drawImage(dustSprite, x - p.glow, y - p.glow, p.glow * 2, p.glow * 2);
+      p.px = x;
+      p.py = y;
+      p.pg = p.glow;
     }
     ctx.globalAlpha = 1;
   }
@@ -2728,6 +2782,7 @@
     safe(initHeroParallax);
     safe(initReveal);
     safe(initViewportGate);
+    safe(initDecorGate);
     safe(holdHeroIntro);     /* вход героя ждёт заставку; заголовок режем здесь же */
     safe(animateHeroTitle);
     safe(initAboutSlideOne);

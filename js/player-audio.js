@@ -1871,7 +1871,8 @@ function syncActivePairTick() {
   syncAudioPair(item);
 }
 
-setInterval(syncActivePairTick, AUDIO_SYNC_TICK_MS);
+/* Таймер заводит playPairAudio (см. «сторожевые тики» ниже): при молчащем
+   плеере подтягивать нечего, а пробуждения каждые 100 мс шли бы с загрузки. */
 
 /* Отчёт (только при ?abdbg=1): расхождение пары при обычном прослушивании и
    фактический уровень каждой дорожки в тракте. Если расхождение маленькое, а
@@ -2020,7 +2021,28 @@ function watchAudioStall() {
   if (!isPairWarm(item)) warmOnSeek(activeTrackId, at);
 }
 
-setInterval(watchAudioStall, AUDIO_STALL_TICK_MS);
+/* ── сторожевые тики — только на время прослушивания ─────────────────────
+   Оба таймера нужны, лишь пока звук идёт: подтяжка пары и лечение залипания.
+   Раньше они висели с загрузки страницы и каждые 100/500 мс будили главный
+   поток даже при молчащем плеере — внутри был выход по !wantPlay, но сама
+   задача уже стоила времени. Заводим в playPairAudio, снимаем, когда не
+   осталось ни одного трека с wantPlay (фоновому прогреву соседей тики не
+   нужны — это разные механизмы). */
+let pairTickTimer = null;
+let stallTimer = null;
+
+function startAudioWatchdogs() {
+  if (pairTickTimer === null) pairTickTimer = setInterval(syncActivePairTick, AUDIO_SYNC_TICK_MS);
+  if (stallTimer === null) stallTimer = setInterval(watchAudioStall, AUDIO_STALL_TICK_MS);
+}
+
+function stopAudioWatchdogsIfIdle() {
+  for (const id in trackAudioMap) {
+    if (trackAudioMap[id] && trackAudioMap[id].wantPlay) return;
+  }
+  if (pairTickTimer !== null) { clearInterval(pairTickTimer); pairTickTimer = null; }
+  if (stallTimer !== null) { clearInterval(stallTimer); stallTimer = null; }
+}
 
 /* Полоса буфера и спиннер загрузки — показываем и включаем, только когда
    трек слушают (wantPlay), а не при фоновой загрузке. */
@@ -2136,6 +2158,7 @@ function ensurePairPlaying(trackId) {
       if (err && err.name === 'AbortError') return;
       console.warn('Play:', err);
       item.wantPlay = false;
+      stopAudioWatchdogsIfIdle();
       updateDeckBufferingUI();
     });
   });
@@ -2147,6 +2170,7 @@ function playPairAudio(trackId) {
   const item = trackAudioMap[trackId];
   if (!item) return;
   item.wantPlay = true;
+  startAudioWatchdogs();
   /* Звуковой тракт (см. «ЕДИНЫЙ ЗВУКОВОЙ ТРАКТ»): подключаем пару к графу
      именно здесь — этот вызов всегда идёт из действия пользователя, а браузер
      только в нём и разрешает создать/разбудить AudioContext. Уровень каждой
@@ -2181,6 +2205,7 @@ function pausePairAudio(trackId) {
   const item = trackAudioMap[trackId];
   if (!item) return;
   item.wantPlay = false;
+  stopAudioWatchdogsIfIdle();
   item.bufferGate = false;
   item.audioA.pause();
   item.audioB.pause();

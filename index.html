@@ -34,11 +34,23 @@
   <link rel="canonical" href="https://nickrisestudio.github.io/website/">
 
   <!-- Favicon / иконки для устройств.
-       Иконки 180/192 не нужны отдельными файлами: тот же логотип уже есть в
-       WebP 3000x3000, он же используется для превью в соцсетях (og:image). -->
+       Для вкладки берём logo-256.webp (6 КБ): прежняя ссылка вела на
+       Logo.webp 3000x3000 (96 КБ) — файл скачивался на каждый холодный заход
+       и декодировался целиком ради 32-пиксельной иконки. Тот же логотип
+       крупным файлом остаётся у apple-touch-icon (iOS тянет его только при
+       добавлении на домашний экран) и у og:image. -->
   <link rel="icon" type="image/png" sizes="32x32" href="./image/favicon-32.png">
-  <link rel="icon" type="image/webp" sizes="3000x3000" href="./image/Logo.webp">
+  <link rel="icon" type="image/webp" sizes="256x256" href="./image/logo-256.webp">
   <link rel="apple-touch-icon" sizes="3000x3000" href="./image/Logo.webp">
+
+  <!-- Шрифты первого экрана — preload: запрос уходит одновременно с CSS, а не
+       после разбора fonts.css. Space Grotesk 700 — заголовок заставки,
+       Manrope 800 — русский заголовок героя. При font-display: swap браузер
+       иначе подменяет начертание уже на глазах: на холодном заходе это
+       приходится ровно на заставку и вход героя. Всего 20 КБ. crossorigin
+       обязателен и для своего домена — шрифты запрашиваются в CORS-режиме. -->
+  <link rel="preload" as="font" type="font/woff2" href="./fonts/space-grotesk-latin-700-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="./fonts/manrope-cyrillic-800-normal.woff2" crossorigin>
 
   <!-- Tailwind CSS, собранный через CLI -->
   <link rel="stylesheet" href="./tailwind.css">
