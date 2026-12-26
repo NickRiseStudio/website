@@ -1,0 +1,232 @@
+// ═══════════════════════════════════════════════════════════════════════
+// js/analytics.js — АНАЛИТИКА UMAMI: ПЛЕЕР, РАЗДЕЛЫ, КЛИКИ, УХОД
+// Грузится: index.html, после всех js/* и до animations.js.
+// Читает: getTrackConfigById, activeTrackId, trackAudioMap, глобальные
+//         playPairAudio / pausePairAudio / switchDeckSource.
+// Публичные (window): нет — модуль самодостаточный.
+// Как работает: оборачивает глобальные функции плеера (оригинал первым) и
+//         слушает клики/скролл; шлёт события в window.umami.track. Если скрипт
+//         Umami не загрузился (блокировщик) — тихо ничего не делает.
+// События (data — доп. свойства):
+//   track_play / track_pause / track_source / track_listen (>=30 c) — плеер;
+//   section_view — раздел в кадре; nav_click — клик по якорю;
+//   cta_telegram / cta_vk / cta_email / cta_kb — внешние контакты;
+//   cta_order_open / cta_calc_telegram / cta_calc_copy — заявка;
+//   cta_copy_nick / cta_copy_promo — копирование;
+//   about_open / contact_open — всплывающие разделы;
+//   session_end — уход (секунды, глубина скролла, нижний раздел, трек).
+// ═══════════════════════════════════════════════════════════════════════
+
+(function () {
+  'use strict';
+
+  /* Отправка события: umami.track может отсутствовать (скрипт заблокирован) —
+     тогда молчим, чтобы аналитика не ломала сайт. */
+  function track(name, data) {
+    try {
+      if (!window.umami || typeof window.umami.track !== 'function') return;
+      if (data) window.umami.track(name, data);
+      else window.umami.track(name);
+    } catch (e) {}
+  }
+
+  /* Обёртка над глобальной функцией: оригинал первым и его результат наружу,
+     событие — после; ошибка в событии не должна ломать оригинал. */
+  function wrap(name, after) {
+    const orig = window[name];
+    if (typeof orig !== 'function') return;
+    window[name] = function () {
+      const res = orig.apply(this, arguments);
+      try { after.apply(this, arguments); } catch (e) {}
+      return res;
+    };
+  }
+
+  // ── ПЛЕЕР ───────────────────────────────────────────────────────────────
+  const listen = {}; // trackId → { ms, since, sent, timer }
+
+  function trackInfo(trackId) {
+    const tr = (typeof getTrackConfigById === 'function') ? getTrackConfigById(trackId) : null;
+    if (!tr) return { track: trackId || '' };
+    return { track: tr.id, lang: tr.lang || '', title: tr.title || '', artist: tr.artist || '', genre: tr.genre || '' };
+  }
+
+  function listenState(trackId) {
+    if (!listen[trackId]) listen[trackId] = { ms: 0, since: 0, sent: false, timer: 0 };
+    return listen[trackId];
+  }
+
+  /* Досчитывает отрезок «играет сейчас» в накопленное время. */
+  function listenFlush(trackId) {
+    const st = listen[trackId];
+    if (!st || !st.since) return;
+    st.ms += Date.now() - st.since;
+    st.since = 0;
+  }
+
+  /* Отметка «слушал >= 30 c» — один раз на трек за загрузку страницы. */
+  function listenMark(trackId) {
+    const st = listen[trackId];
+    if (!st || st.sent || st.ms < 30000) return;
+    st.sent = true;
+    track('track_listen', Object.assign(trackInfo(trackId), { sec: Math.round(st.ms / 1000) }));
+  }
+
+  wrap('playPairAudio', function (trackId) {
+    const st = listenState(trackId);
+    if (st.since) return;                 // уже играет — не считаем повторно
+    st.since = Date.now();
+    const item = (typeof trackAudioMap !== 'undefined' && trackAudioMap[trackId]) ? trackAudioMap[trackId] : null;
+    track('track_play', Object.assign(trackInfo(trackId), { source: (item && item.source) || '' }));
+    if (st.timer) clearTimeout(st.timer);
+    st.timer = setTimeout(function () {
+      st.timer = 0;
+      listenFlush(trackId);
+      listenMark(trackId);
+    }, 30000);
+  });
+
+  wrap('pausePairAudio', function (trackId) {
+    const st = listen[trackId];
+    if (st) {
+      if (st.timer) { clearTimeout(st.timer); st.timer = 0; }
+      listenFlush(trackId);
+      listenMark(trackId);
+    }
+    track('track_pause', { track: trackId || '' });
+  });
+
+  wrap('switchDeckSource', function (src) {
+    const id = (typeof activeTrackId !== 'undefined' && activeTrackId) ? activeTrackId : '';
+    if (id) track('track_source', { track: id, source: src || '' });
+  });
+
+  // ── РАЗДЕЛЫ ─────────────────────────────────────────────────────────────
+  const SECTION_IDS = ['hero', 'player', 'services', 'reviews', 'contacts', 'faq', 'kb'];
+  const seenSections = {};
+  let deepestIndex = -1;
+
+  function initSections() {
+    if (!('IntersectionObserver' in window)) return;
+    const obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        const id = entry.target.id;
+        if (!id || seenSections[id]) return;
+        seenSections[id] = true;
+        const idx = SECTION_IDS.indexOf(id);
+        if (idx > deepestIndex) deepestIndex = idx;
+        track('section_view', { section: id });
+        obs.unobserve(entry.target);
+      });
+    }, { threshold: 0.35 });
+    SECTION_IDS.forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el);
+    });
+  }
+
+  // ── КЛИКИ: НАВИГАЦИЯ, CTA, КОПИРОВАНИЕ ──────────────────────────────────
+  function placeOf(el) {
+    if (!el || !el.closest) return '';
+    const sec = el.closest('section[id]');
+    if (sec) return sec.id;
+    const zones = [
+      ['#mainHeader', 'header'], ['#mobileMenuDrawer', 'menu'],
+      ['#nrSocialRail', 'social_rail'], ['#stickyPlayerBar', 'player_bar'],
+      ['#priceCalcShowcase', 'calc'], ['#contactModal', 'contact_modal'],
+      ['#aboutModal', 'about_modal'], ['#aboutShowcase', 'about']
+    ];
+    for (let i = 0; i < zones.length; i++) {
+      if (el.closest(zones[i][0])) return zones[i][1];
+    }
+    return '';
+  }
+
+  function onClick(e) {
+    const target = e.target;
+    if (!target || !target.closest) return;
+    const el = target.closest('a[href], button, [onclick], [data-copy-promo], [data-about-action]');
+    if (!el) return;
+    const place = placeOf(el);
+    const href = el.getAttribute('href') || '';
+    const onclick = el.getAttribute('onclick') || '';
+    const aboutAction = el.getAttribute('data-about-action') || '';
+
+    // Калькулятор: открытие, отправка заявки, копирование заявки.
+    if (onclick.indexOf('openPriceCalcForService') !== -1) {
+      const m = /openPriceCalcForService\(['"]([^'"]+)['"]\)/.exec(onclick);
+      track('cta_order_open', { place: place, service: m ? m[1] : '' });
+      return;
+    }
+    if (onclick.indexOf('openPriceCalc') !== -1) { track('cta_order_open', { place: place }); return; }
+    if (onclick.indexOf('sendCalcOrderToTelegram') !== -1) { track('cta_calc_telegram', { place: place }); return; }
+    if (onclick.indexOf('copyCalcOrder') !== -1) { track('cta_calc_copy', { place: place }); return; }
+
+    // Всплывающие разделы.
+    if (onclick.indexOf('openAboutModal') !== -1) { track('about_open', { place: place }); return; }
+    if (onclick.indexOf('openContactModal') !== -1) { track('contact_open', { place: place }); return; }
+
+    // Кнопки раздела «Обо мне» (обработчик в js/about.js).
+    if (aboutAction) {
+      if (aboutAction === 'calc') track('cta_order_open', { place: place });
+      else if (aboutAction === 'copy-discount') track('cta_copy_promo', { place: place });
+      else if (aboutAction === 'contact') track('contact_open', { place: place });
+      return;
+    }
+
+    // Копирование ника (кнопки с copyText в onclick).
+    if (onclick.indexOf('copyText') !== -1) { track('cta_copy_nick', { place: place }); return; }
+
+    // Промокод (кнопка с data-copy-promo в FAQ и др.).
+    if (el.hasAttribute('data-copy-promo') || (el.classList && el.classList.contains('promo-copy'))) {
+      track('cta_copy_promo', { place: place });
+      return;
+    }
+
+    if (!href) return;
+
+    // Внешние контакты.
+    if (href.indexOf('t.me/') !== -1) { track('cta_telegram', { place: place }); return; }
+    if (href.indexOf('vk.com/') !== -1) { track('cta_vk', { place: place }); return; }
+    if (href.indexOf('mailto:') === 0 || href.indexOf('mail.google.com') !== -1) { track('cta_email', { place: place }); return; }
+    if (href.indexOf('kb/') !== -1) { track('cta_kb', { place: place }); return; }
+
+    // Якорная навигация по разделам страницы.
+    if (href.charAt(0) === '#' && href.length > 1) {
+      track('nav_click', { target: href.slice(1), place: place });
+    }
+  }
+
+  // ── УХОД СО СТРАНИЦЫ ────────────────────────────────────────────────────
+  function initExit() {
+    let sent = false;
+    window.addEventListener('pagehide', function () {
+      if (sent) return;
+      sent = true;
+      const doc = document.documentElement;
+      const h = Math.max(doc.scrollHeight, 1);
+      const pct = Math.min(100, Math.round(((window.scrollY || 0) + window.innerHeight) / h * 100));
+      const cur = (typeof activeTrackId !== 'undefined' && activeTrackId) ? activeTrackId : '';
+      track('session_end', {
+        sec: Math.round(performance.now() / 1000),
+        scroll: pct,
+        section: deepestIndex >= 0 ? SECTION_IDS[deepestIndex] : '',
+        track: cur
+      });
+    });
+  }
+
+  function init() {
+    initSections();
+    initExit();
+    document.addEventListener('click', onClick);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+

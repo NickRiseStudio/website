@@ -166,6 +166,13 @@
       document.documentElement.setAttribute('data-lang', nrLang);
     } catch(e){}
   </script>
+
+  <!-- Umami Cloud: анонимная аналитика (без cookie и без персональных данных).
+       data-domains — считаем только боевой домен: локальные проверки в статистику
+       не попадают. -->
+  <script defer src="https://cloud.umami.is/script.js"
+          data-website-id="e785c71a-0299-4444-9d23-e42bac97ae51"
+          data-domains="nickrisestudio.github.io"></script>
 </head>
 <body class="bg-[#0C0E12] text-[#F3F4F6] selection:bg-amber-500 selection:text-black min-h-screen relative overflow-x-hidden antialiased">
 
@@ -2087,7 +2094,7 @@
       window.addEventListener('orientationchange', onViewportChange, { passive: true });
     })();
   </script>
-  <!-- Логика сайта: бывший js, разделённый по смыслу на 15 файлов.
+  <!-- Логика сайта: бывший js, разделённый по смыслу на 16 файлов.
        Порядок ВАЖЕН и не произвольный:
          • state.js первым — он владеет общим состоянием (currentLang,
            activeTrackLang, activeTrackId, currentTrackPage, trackAudioMap);
@@ -2095,6 +2102,8 @@
            поток MP3, кроссфейд), затем интерфейс (лента, пульт, подсказка);
          • каждый следующий файл читает чужие let/const, поэтому идёт ПОСЛЕ
            владельца: i18n → (все читают currentLang), about → toast (PROMO_CODE);
+         • js/analytics.js — перед animations.js: оборачивает глобальные
+           функции плеера (оригинал первым), шлёт события в window.umami.track;
          • animations.js строго последним — он снимает window[name] в момент
            загрузки (хуки на showToast, renderServices, openFaqItem и др.).
        Что в каком файле — в шапке файла и в PROJECT-NOTES.md §3. -->
@@ -2113,6 +2122,9 @@
   <script src="./js/mobile-menu.js" defer></script>
   <script src="./js/logo-hint.js" defer></script>
   <script src="./js/gsap-reveal.js" defer></script>
+  <!-- Аналитика Umami: обёртка над umami.track — события плеера, разделов,
+       кликов и ухода со страницы. Грузится после js/*, до animations.js. -->
+  <script src="./js/analytics.js" defer></script>
   <!-- animations.js — визуальные эффекты: канвасы, эквалайзер, ScrollTrigger,
        boot-заставка (initBoot). Подключается последней, после js/player-ui.js.
        -->
