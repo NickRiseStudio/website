@@ -88,18 +88,29 @@
 
   wrap('pausePairAudio', function (trackId) {
     const st = listen[trackId];
-    if (st) {
-      if (st.timer) { clearTimeout(st.timer); st.timer = 0; }
-      listenFlush(trackId);
-      listenMark(trackId);
-    }
+    if (!st) return;
+    if (st.timer) { clearTimeout(st.timer); st.timer = 0; }
+    if (!st.since) return;                // трек не играл — паузу не считаем
+    listenFlush(trackId);
+    listenMark(trackId);
     track('track_pause', { track: trackId || '' });
   });
 
-  wrap('switchDeckSource', function (src) {
-    const id = (typeof activeTrackId !== 'undefined' && activeTrackId) ? activeTrackId : '';
-    if (id) track('track_source', { track: id, source: src || '' });
-  });
+  /* Переключение BEFORE/AFTER: событие шлём только при реальной смене источника
+     (оригинал молча выходит, если менять нечего). */
+  const switchSourceOrig = window.switchDeckSource;
+  if (typeof switchSourceOrig === 'function') {
+    window.switchDeckSource = function (src) {
+      const id = (typeof activeTrackId !== 'undefined' && activeTrackId) ? activeTrackId : '';
+      const item = (id && typeof trackAudioMap !== 'undefined' && trackAudioMap[id]) ? trackAudioMap[id] : null;
+      const prev = item ? item.source : '';
+      const res = switchSourceOrig.apply(this, arguments);
+      try {
+        if (item && item.source !== prev) track('track_source', { track: id, source: item.source || '' });
+      } catch (e) {}
+      return res;
+    };
+  }
 
   // ── РАЗДЕЛЫ ─────────────────────────────────────────────────────────────
   const SECTION_IDS = ['hero', 'player', 'services', 'reviews', 'contacts', 'faq', 'kb'];
@@ -108,6 +119,9 @@
 
   function initSections() {
     if (!('IntersectionObserver' in window)) return;
+    /* Порог «по площади» (ratio) не годится: секция выше окна в ~2.8 раза и
+       больше его никогда не наберёт. Ловим по входу в центральную часть экрана
+       (rootMargin), порог 0 — сработает для секции любой высоты. */
     const obs = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
@@ -119,11 +133,34 @@
         track('section_view', { section: id });
         obs.unobserve(entry.target);
       });
-    }, { threshold: 0.35 });
-    SECTION_IDS.forEach(function (id) {
-      const el = document.getElementById(id);
-      if (el) obs.observe(el);
+    }, { rootMargin: '-20% 0px -20% 0px', threshold: 0 });
+
+    const observeAll = function () {
+      SECTION_IDS.forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) obs.observe(el);
+      });
+    };
+
+    /* Заставка #nr-boot перекрывает страницу: hero не должен засчитаться, пока
+       она видна. Ждём класс nr-boot-done (его ставит animations.js), страховка —
+       таймаут на случай сбоя (inline-страховка гасит заставку через 4 с). */
+    const boot = document.getElementById('nr-boot');
+    if (!boot || boot.classList.contains('nr-boot-done') || typeof MutationObserver === 'undefined') {
+      observeAll();
+      return;
+    }
+    let started = false;
+    const start = function () {
+      if (started) return;
+      started = true;
+      observeAll();
+    };
+    const mo = new MutationObserver(function () {
+      if (boot.classList.contains('nr-boot-done')) { mo.disconnect(); start(); }
     });
+    mo.observe(boot, { attributes: true, attributeFilter: ['class'] });
+    setTimeout(function () { mo.disconnect(); start(); }, 6000);
   }
 
   // ── КЛИКИ: НАВИГАЦИЯ, CTA, КОПИРОВАНИЕ ──────────────────────────────────
@@ -201,7 +238,8 @@
   // ── УХОД СО СТРАНИЦЫ ────────────────────────────────────────────────────
   function initExit() {
     let sent = false;
-    window.addEventListener('pagehide', function () {
+    window.addEventListener('pagehide', function (ev) {
+      if (ev && ev.persisted) return;     // уход в bfcache (назад/вперёд) — не уход
       if (sent) return;
       sent = true;
       const doc = document.documentElement;

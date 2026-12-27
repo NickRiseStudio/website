@@ -169,10 +169,13 @@
 
   <!-- Umami Cloud: анонимная аналитика (без cookie и без персональных данных).
        data-domains — считаем только боевой домен: локальные проверки в статистику
-       не попадают. -->
+       не попадают. data-exclude-hash — хэши разделов (#player, #reviews…),
+       которые пишет js/scroll.js, не плодят лишние просмотры: разделы считает
+       наше событие section_view. -->
   <script defer src="https://cloud.umami.is/script.js"
           data-website-id="e785c71a-0299-4444-9d23-e42bac97ae51"
-          data-domains="nickrisestudio.github.io"></script>
+          data-domains="nickrisestudio.github.io"
+          data-exclude-hash="true"></script>
 </head>
 <body class="bg-[#0C0E12] text-[#F3F4F6] selection:bg-amber-500 selection:text-black min-h-screen relative overflow-x-hidden antialiased">
 
