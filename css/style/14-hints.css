@@ -308,9 +308,38 @@ html.nr-ab-hint #stickyPlayerBar::after {
 .nr-logo-hint-close { display: none; }
 
 /* Бабл клики НЕ перехватывает: он висит над шапкой, и под ним остаются
-   живые кнопки сайта (логотип, бургер, переключатель языка). Нажимается
-   только крестик — у него pointer-events: auto. */
+   живые кнопки сайта (логотип, бургер, переключатель языка). Нажимаются
+   только крестик и слово «обо мне» — у них pointer-events: auto. */
 .nr-logo-hint-tip.show { pointer-events: none; }
+
+/* Слово «обо мне» в самом бабле — кнопка (config.js → nav.logoHint): гасит
+   подсказку и открывает окно «Обо мне». Возвращаем кликабельность ТОЛЬКО ей
+   (бабл целиком прозрачен для нажатий, см. правило выше) и сбрасываем вид
+   кнопки в текст: цвет и вес уже даёт .nr-ab-hint-accent, а шрифт и межбуквенное
+   расстояние наследуем от бабла (у кнопки свои системные). Пунктирное
+   подчёркивание показывает, что слово нажимается. */
+.nr-logo-hint-tip.show .nr-logo-hint-about {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+  color: #F59E0B;
+  text-decoration: underline dotted rgba(245, 158, 11, 0.7);
+  text-underline-offset: 3px;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.3s ease, text-decoration-color 0.3s ease;
+}
+
+.nr-logo-hint-tip.show .nr-logo-hint-about:hover,
+.nr-logo-hint-tip.show .nr-logo-hint-about:focus-visible {
+  color: #FCD34D;
+  text-decoration-color: #FCD34D;
+  outline: none;
+}
 
 /* Запас справа под крестик: кнопка 36px + 2px от края — та же посадка, что на
    телефоне (см. media max-width 639px), только крестик чуть меньше. Текст при

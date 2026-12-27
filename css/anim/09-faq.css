@@ -39,9 +39,9 @@
 /* Полоска — спутник раскрытого вопроса, а не курсора (см. правило выше).
    Функция карточки включает .nr-faq-open вместе с ответом и снимает его, когда
    ответ доехал (animations.js → hook closeFaqItem). */
+/* Янтарного свечения по краям у раскрытой карточки нет — box-shadow не задаём:
+   остаётся базовая тень карточки из #faqContainer > * (css/style). */
 #faqContainer > div.nr-faq-open::before { transform: scaleY(1); }
-
-#faqContainer > div.nr-faq-open { box-shadow: 0 0 34px rgba(245, 158, 11, 0.10), inset 0 0 24px rgba(245, 158, 11, 0.04); }
 
 #faqContainer [id^="faq-icon-"] {
   transition: transform 0.42s var(--nr-snap), background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease !important;

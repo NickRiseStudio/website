@@ -30,6 +30,16 @@
   transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
+/* Рамка капсулы при наведении — серая (gray-700). В разметке раньше стоял
+   hover:border-amber-500/40, но янтарь с переключателя убран: акцентов на
+   странице слишком много (см. .lang-slider-pill ниже). Утилиту
+   hover:border-gray-* использовать нельзя — в собранном tailwind.css её нет,
+   а этот файл подключается после tailwind.css, поэтому id перебивает
+   border-gray-800 из разметки (без !important). */
+#langToggleContainer:hover {
+  border-color: #374151;
+}
+
 #langToggleContainer:active {
   transform: scale(0.97);
 }
@@ -40,12 +50,18 @@
   bottom: 2px;
   left: 2px;
   width: calc(50% - 2px);
-  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 60%, #d97706 100%);
+  /* ПЛОСКАЯ ПЛАШКА ВМЕСТО ЯНТАРНОЙ И ВМЕСТО 3D. Янтарных акцентов на странице
+     стало слишком много и главные (кнопки-CTA, плеер) потерялись, поэтому
+     ползунок языка — нейтральный серый. Раньше это был градиент с бликом и
+     внешней тенью (плашка выглядела объёмной) — теперь ровный цвет без
+     градиента, блика и тени, как и активная кнопка языка в примерах
+     сведения (css/style/16-track-lang.css → .track-lang-btn.is-active). */
+  background: #303541;
   border-radius: 6px;
   transition: transform 0.52s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.52s ease;
   z-index: 1;
   pointer-events: none;
-  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  box-shadow: none;
 }
 
 #langToggleContainer[data-lang="ru"] .lang-slider-pill {
@@ -71,8 +87,11 @@
   text-align: center;
 }
 
+/* Активная буква светлая (#f9fafb), потому что плашка под ней тёмно-серая;
+   раньше буква была почти чёрной (#020617) — она читалась поверх янтарного
+   ползунка. Неактивная буква осталась прежней (серый #9ca3af). */
 #langToggleContainer[data-lang="ru"] #btnLangRu {
-  color: #020617 !important;
+  color: #f9fafb !important;
   font-weight: 800 !important;
 }
 
@@ -87,7 +106,7 @@
 }
 
 #langToggleContainer[data-lang="en"] #btnLangEn {
-  color: #020617 !important;
+  color: #f9fafb !important;
   font-weight: 800 !important;
 }
 
@@ -274,3 +293,4 @@
     min-width: 112px;
   }
 }
+

@@ -48,8 +48,6 @@
 .nr-off *::after { animation-play-state: paused !important; }
 
 .nr-off .nr-w,
-.nr-off .nr-eqline path,
-.nr-off .nr-eqline circle,
 .nr-off #servicesContainer li { animation-play-state: running !important; }
 
 /* ═══ ЭКОНОМИЯ РЕСУРСОВ — ДЕКОРАЦИИ СЕКЦИИ, КОТОРАЯ ДАЛЕКО ЗА ЭКРАНОМ ═════════
@@ -88,18 +86,6 @@ footer p {
     opacity: 1;
     transform: none;
     transition: none;
-  }
-
-  /* Линия-эквалайзер под заголовками: нарисована целиком, без прочерчивания. */
-  .nr-eqline path {
-    stroke-dashoffset: 0 !important;
-    animation: none !important;
-  }
-
-  .nr-eqline circle {
-    opacity: 1 !important;
-    r: 3.4;
-    animation: none !important;
   }
 }
 

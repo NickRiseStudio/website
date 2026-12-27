@@ -114,14 +114,14 @@
 
 /* Наведение — только там, где есть курсор: на телефонах и планшетах :hover
    «залипает» после касания, и карточки контактов оставались подсвеченными
-   (подъём, свечение) и при свайпе, и при тапе. */
+   (подъём и тень) и при свайпе, и при тапе. */
 @media (hover: hover) and (pointer: fine) {
   #contacts .grid > a:hover,
   #contacts .grid > button:hover,
   #contactModal .grid > a:hover,
   #contactModal .grid > button:hover {
     transform: translateY(-3px);
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(245, 158, 11, 0.12);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
   }
 
 /* Самолётик Telegram улетает и возвращается */
@@ -142,7 +142,7 @@
   #contactModal .grid > a[data-contact-email]:hover svg { animation: nrMailWave 0.75s var(--nr-ease); }
 
   #reviews .review-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4), 0 0 20px rgba(245, 158, 11, 0.14);
+    transform: translateY(-8px);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
   }
 }

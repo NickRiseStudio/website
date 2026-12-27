@@ -427,27 +427,30 @@
 
 /* Наведение — только там, где есть настоящий курсор: на телефонах и планшетах
    :hover «залипает» после касания, и карточка (услуги, FAQ, отзывы, корпус
-   контактов) остаётся подсвеченной как под мышью — рамка и свечение видны и
+   контактов) остаётся подсвеченной как под мышью — тень подъёма видна и
    после свайпа, и после тапа. Тот же приём у карточек треков
-   (css/anim/06-tracks.css) и отзывов (css/style/18-reviews.css). */
+   (css/anim/06-tracks.css) и отзывов (css/style/18-reviews.css).
+   Янтарной рамки и янтарного свечения по краям при наведении нет — только
+   тёмная тень подъёма. */
 @media (hover: hover) and (pointer: fine) {
   .rack-card:hover {
-    border-color: rgba(245, 158, 11, 0.35);
-    box-shadow: 0 28px 55px rgba(0, 0, 0, 0.8), 0 0 28px rgba(245, 158, 11, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    box-shadow: 0 28px 55px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
 
+  /* «Популярный» тариф: янтарное свечение у него постоянное (см. блок выше),
+     при наведении оно не усиливается — только тень подъёма. */
   .popular-rack-card:hover {
-    box-shadow: 0 0 35px rgba(245, 158, 11, 0.45), 0 18px 36px rgba(0, 0, 0, 0.8), inset 0 0 28px rgba(245, 158, 11, 0.16);
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.22), 0 18px 36px rgba(0, 0, 0, 0.8), inset 0 0 16px rgba(245, 158, 11, 0.08);
   }
 
   #servicesContainer > *:hover,
   #faqContainer > *:hover,
   #contacts .rack-card:hover {
-    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4), 0 0 20px rgba(245, 158, 11, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
 
   #servicesContainer > .popular-rack-card:hover {
-    box-shadow: 0 0 28px rgba(245, 158, 11, 0.35), 0 10px 22px rgba(0, 0, 0, 0.4), inset 0 0 22px rgba(245, 158, 11, 0.14);
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.22), 0 10px 22px rgba(0, 0, 0, 0.4), inset 0 0 16px rgba(245, 158, 11, 0.08);
   }
 }
 

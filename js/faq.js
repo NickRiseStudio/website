@@ -101,7 +101,7 @@ function renderFaq() {
         <span class="faq-q-text flex-1 min-w-0 text-base sm:text-lg font-bold text-gray-100 group-hover:text-amber-400 transition-colors">
           ${q}
         </span>
-        <span id="faq-icon-${itemKey}" class="w-8 h-8 rounded-full bg-gray-900 border border-gray-800 flex items-center justify-center text-amber-500 font-bold transition-all duration-300 flex-shrink-0 group-hover:border-amber-500/50 group-hover:bg-amber-500/10">
+        <span id="faq-icon-${itemKey}" class="w-8 h-8 rounded-full bg-gray-900 border border-gray-800 flex items-center justify-center text-amber-500 font-bold transition-all duration-300 flex-shrink-0">
           <svg id="faq-svg-${itemKey}" class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -163,7 +163,9 @@ function openFaqItem(id) {
   }
 
   if (svg) {
-    svg.style.transform = 'rotate(45deg)';
+    // Крест: плюс, повёрнутый на 45°. Без scale габарит креста меньше плюса
+    // (14 / √2 ≈ 9.9 против 14), поэтому при раскрытии чуть увеличиваем.
+    svg.style.transform = 'rotate(45deg) scale(1.2)';
   }
   if (icon) {
     icon.classList.add('bg-amber-500', 'text-slate-950', 'border-amber-400', 'shadow-md', 'shadow-amber-500/20');
@@ -217,7 +219,7 @@ function closeFaqItem(id) {
   }
 
   if (svg) {
-    svg.style.transform = 'rotate(0deg)';
+    svg.style.transform = 'rotate(0deg) scale(1)';
   }
   if (icon) {
     icon.classList.remove('bg-amber-500', 'text-slate-950', 'border-amber-400', 'shadow-md', 'shadow-amber-500/20');

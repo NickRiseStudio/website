@@ -327,8 +327,13 @@
              капсула и две настоящие кнопки. Клик ловится на капсуле целиком
              (js/i18n.js → initI18n): по букве — переход на её язык, по фону
              капсулы, ползунку или уже выбранной букве — на противоположный.
-             Ползунок едет по data-lang капсулы (css/style/13-switchers.css). -->
-        <div id="langToggleContainer" class="relative inline-flex items-center bg-[#0d1017] p-0.5 sm:p-1 rounded-lg sm:rounded-xl border border-gray-800 cursor-pointer select-none hover:border-amber-500/40 transition-colors" data-lang="ru" role="group" aria-label="Язык / Language">
+             Ползунок едет по data-lang капсулы (css/style/13-switchers.css).
+             Янтарного акцента здесь нет: ползунок и активная буква нейтральные
+             (см. .lang-slider-pill), поэтому и hover-рамка серая — она задана
+             в css/style/13-switchers.css (#langToggleContainer:hover), а не
+             утилитой hover:border-*: в собранном tailwind.css есть только
+             янтарный вариант. -->
+        <div id="langToggleContainer" class="relative inline-flex items-center bg-[#0d1017] p-0.5 sm:p-1 rounded-lg sm:rounded-xl border border-gray-800 cursor-pointer select-none transition-colors" data-lang="ru" role="group" aria-label="Язык / Language">
           <div id="langSlidePill" class="lang-slider-pill pointer-events-none"></div>
           <button type="button" id="btnLangRu" data-lang-btn="ru" aria-pressed="true" class="relative z-10 px-2 sm:px-3 py-1 text-xs font-extrabold rounded-md sm:rounded-lg cursor-pointer">RU</button>
           <button type="button" id="btnLangEn" data-lang-btn="en" aria-pressed="false" class="relative z-10 px-2 sm:px-3 py-1 text-xs font-extrabold rounded-md sm:rounded-lg cursor-pointer">EN</button>
@@ -461,7 +466,7 @@
               Профессиональное<br><span class="whitespace-nowrap">Сведение / Мастеринг</span>
             </h1>
 
-            <p class="hero-genres-line text-sm min-[360px]:text-[15px] min-[390px]:text-base sm:text-lg lg:text-xl font-bold text-amber-500 font-mono whitespace-nowrap tracking-tight sm:tracking-normal overflow-hidden" data-i18n="hero.subtitle">
+            <p class="hero-genres-line text-sm min-[360px]:text-[15px] min-[390px]:text-base sm:text-lg lg:text-xl font-bold text-gray-400 font-mono whitespace-nowrap tracking-tight sm:tracking-normal overflow-hidden" data-i18n="hero.subtitle">
               Pop/House • Rock/Metal • Rap/R&B
             </p>
 
@@ -518,6 +523,18 @@
 
         </div>
       </div>
+
+      <!-- ПОДСКАЗКА «ЛИСТАЙТЕ ВНИЗ» — по центру внизу главного экрана, поверх
+           фона. Ссылка на #player: плавный проезд делает общий перехват якорей
+           (js/scroll.js → initSmoothAnchorNavigation), а не свой обработчик.
+           Текст — config.js → hero.scrollHint. Вид — css/style/03-hero-layout.css,
+           качание стрелки — css/anim/04-hero.css. На телефоне и планшете под неё
+           оставлена полоса внизу секции (--nr-hero-hint-space), поэтому контент
+           главного экрана поднят выше. -->
+      <a href="#player" class="nr-hero-scroll-hint">
+        <span data-i18n="hero.scrollHint">Листайте вниз</span>
+        <svg class="nr-hero-scroll-hint-arrow" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </a>
     </section>
 
     <!-- 3. ПЛЕЕР A/B -->
@@ -532,16 +549,20 @@
 
         <!-- ВЫБОР ТРЕКА -->
         <div id="playerContentContainer" class="space-y-6">
-          <!-- Переключатель языка аудио (RU / EN) -->
+          <!-- Переключатель языка аудио (RU / EN).
+               Активная кнопка — плоская нейтральная плашка, без янтаря и без
+               градиента: ровный цвет, текст и рамку активного состояния задаёт
+               css/style/16-track-lang.css → .track-lang-btn.is-active (в разметке
+               только ширина рамки — border, чтобы кнопка не «прыгала» на 2px при
+               переключении). -->
           <div class="flex items-center justify-center">
             <div id="trackLangSwitcher" class="flex flex-row flex-nowrap items-center p-1 bg-[#090C12] border border-gray-800/80 rounded-2xl shadow-inner gap-1.5">
               <button
                 type="button"
                 id="trackLangEnBtn"
                 data-track-lang="en"
-                class="track-lang-btn is-active py-2 px-4 text-xs font-bold rounded-xl transition-all bg-amber-500 text-slate-950 border border-amber-500 shadow-md shadow-amber-500/20 cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap flex-shrink-0"
+                class="track-lang-btn is-active border py-2 px-4 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap flex-shrink-0"
               >
-                <span class="track-lang-dot w-2 h-2 rounded-full bg-slate-950 flex-shrink-0"></span>
                 <span data-i18n="player.langEnBtn">На английском</span>
               </button>
               <button
@@ -550,7 +571,6 @@
                 data-track-lang="ru"
                 class="track-lang-btn py-2 px-4 text-xs font-bold rounded-xl transition-all bg-[#090C12] border border-gray-800/80 text-gray-400 hover:text-white cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap flex-shrink-0"
               >
-                <span class="track-lang-dot w-2 h-2 rounded-full bg-transparent flex-shrink-0"></span>
                 <span data-i18n="player.langRuBtn">На русском</span>
               </button>
             </div>
@@ -851,13 +871,13 @@
          Ссылка ведёт в новую вкладку: страница базы знаний живёт своей папкой
          и своими файлами, основной сайт от неё не зависит. Пункт «База знаний»
          в шапке и шторке ведёт не сюда, а к этой секции (href="#kb"), чтобы
-         посетитель сначала прочитал анонс. Волну под заголовком создаёт
-         animations.js → initEqLines (та же кривая, что под остальными
-         разделами) — css/style/21-kb.css. -->
+         посетитель сначала прочитал анонс. Вид секции — css/style/21-kb.css.
+         Волны под заголовком больше нет: янтарную кривую .nr-eqline убрали
+         вместе с остальными (animations.js → initEqLines удалена). -->
     <section id="kb">
       <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <!-- Обёртка только вокруг заголовка: initEqLines добавляет волну в конец
-             родителя h2, то есть ровно под заголовок, а не под кнопку. -->
+        <!-- Обёртка вокруг заголовка: раньше в неё дописывалась волна, теперь
+             она просто держит отступ до подзаголовка (css/style/21-kb.css). -->
         <div class="nr-kb-head">
           <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight" data-i18n="kb.title">
             База знаний
@@ -1688,15 +1708,18 @@
        слева вверху (js/logo-hint.js → maybeShowLogoHint). Формат — тот же бабл, что у
        подсказки плеера, но БЕЗ затемнения экрана и без блокировки прокрутки.
        Крестик есть на всех устройствах и стоит справа по центру (на телефоне он
-       крупнее — палец). Клики ловит ТОЛЬКО крестик: сам бабл прозрачен для
-       нажатий, поэтому кнопки под ним (логотип, бургер, язык) работают. Уходит
-       бабл по крестику или по клику на то, что открывает «Обо мне» — логотип в
-       шапке или фото в hero. Прокрутка и тапы мимо его не гасят; на телефоне он
-       при прокрутке гаснет вместе с логотипом (css/style/14-hints.css, media max-width 639px).
+       крупнее — палец). Клики ловят ТОЛЬКО крестик и слово «обо мне»: сам бабл
+       прозрачен для нажатий, поэтому кнопки под ним (логотип, бургер, язык)
+       работают. Слово «обо мне» — кнопка из config.js → nav.logoHint: гасит бабл
+       (hideLogoHint) и открывает окно «Обо мне» (openAboutModal). Уходит бабл по
+       крестику, по слову «обо мне» или по клику на то, что открывает «Обо мне» —
+       логотип в шапке или фото в hero. Прокрутка и тапы мимо его не гасят; на
+       телефоне он при прокрутке гаснет вместе с логотипом (css/style/14-hints.css,
+       media max-width 639px).
        Позицию и место хвостика считает js/logo-hint.js → positionLogoHint. Стили —
        css/style/14-hints.css, блок «ПОДСКАЗКА ПРО ЛОГОТИП В ШАПКЕ». -->
   <div id="logoHintTip" class="nr-ab-hint-tip nr-logo-hint-tip">
-    <span data-i18n="nav.logoHint">Здесь вы можете узнать <span class="nr-ab-hint-accent">обо мне</span></span>
+    <span data-i18n="nav.logoHint">Здесь вы можете узнать <button type="button" class="nr-ab-hint-accent nr-logo-hint-about" onclick="hideLogoHint(); openAboutModal()">обо мне</button></span>
     <button
       type="button"
       id="logoHintClose"

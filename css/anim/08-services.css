@@ -3,7 +3,7 @@
    Что: появление стоек, болты по углам, наведение на карточку.
    Разметку создаёт: js/services.js → renderServices.
    Подключён: index.html, после всех css/style/*; здесь после 07-player.css, до 09-faq.css.
-   Группы блоков в файле: 1, 2, 6 (телефон), 8 (ввод).
+   Группы блоков в файле: 1, 2, 3, 6 (телефон), 8 (ввод).
    ═══════════════════════════════════════════════════════════════════════ */
 
 /* ── ПОРЯДОК БЛОКОВ В ФАЙЛЕ (одинаков во всех css/style и css/anim) ──
@@ -41,10 +41,15 @@
 /* Винты рэка поворачиваются при наведении */
 .rack-bolt { transition: transform 0.6s var(--nr-snap), box-shadow 0.4s ease; }
 
-/* Лента индикаторов по верхней кромке карточки */
+/* Лента индикаторов — на месте подписи «RACK UNIT…» (убрана из разметки,
+   js/services.js → renderServices): по центру верхней строки карточки
+   (.service-card-meta), между винтами. Лента — прямой потомок карточки, поэтому
+   видна и на лице, и на обороте. top — центр строки с винтами: 28px для
+   планшета (padding карточки 24px), на ПК 24px (группа 3, padding 20px).
+   «Популярная» карточка выше на 1px рамки — те же значения годятся. */
 .nr-ledstrip {
   position: absolute;
-  top: 16px;
+  top: 28px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -75,8 +80,6 @@
 .nr-ledstrip i:nth-child(7) { animation-delay: 0.84s; }
 
 .nr-ledstrip i:nth-child(8) { animation-delay: 0.98s; }
-
-.popular-rack-card .nr-ledstrip { top: 22px; }
 
 @keyframes nrLedChase {
   0%, 100% { background: #222836; box-shadow: none; }
@@ -181,6 +184,14 @@
   #servicesContainer > * {
     transform-style: flat !important;
   }
+}
+
+/* ═══ 3. КОМПЬЮТЕР (min-width: 1024px) ══════════════════════════════════════ */
+
+/* Лента индикаторов: на ПК padding карточки 20px (на планшете 24px) — строка с
+   винтами выше, поэтому top меньше. */
+@media (min-width: 1024px) {
+  .nr-ledstrip { top: 24px; }
 }
 
 /* ═══ 6. ТЕЛЕФОН (max-width: 639.98px) ══════════════════════════════════════ */

@@ -33,7 +33,9 @@ const CONFIG = {
         // Подсказка про логотип в шапке: всплывает при заходе на сайт под
         // логотипом (js/logo-hint.js → maybeShowLogoHint). Оранжевый акцент — тем же
         // классом nr-ab-hint-accent, что у подсказки плеера и калькулятора.
-        logoHint: 'Здесь вы можете узнать <span class="nr-ab-hint-accent">обо мне</span>',
+        // «обо мне» — кнопка: гасит бабл и открывает окно «Обо мне» (hideLogoHint +
+        // openAboutModal). Вид кнопки — css/style/14-hints.css (класс nr-logo-hint-about).
+        logoHint: 'Здесь вы можете узнать <button type="button" class="nr-ab-hint-accent nr-logo-hint-about" onclick="hideLogoHint(); openAboutModal()">обо мне</button>',
         abPlayer: 'Примеры A/B',
         services: 'Услуги',
         faq: 'FAQ',
@@ -75,7 +77,10 @@ const CONFIG = {
         },
         btnPlayer: 'Примеры работ (A/B)',
         btnReviews: 'Отзывы',
-        aboutPhotoBadge: 'Обо мне'
+        aboutPhotoBadge: 'Обо мне',
+        // Подсказка внизу главного экрана (index.html → a.nr-hero-scroll-hint):
+        // текст со стрелкой вниз, клик плавно прокручивает к плееру (#player).
+        scrollHint: 'Листайте вниз'
       },
       player: {
         title: 'Примеры сведения',
@@ -211,7 +216,8 @@ const CONFIG = {
         title: 'Частые вопросы'
       },
       // Секция-анонс после FAQ (index.html → #kb, вид — css/style/21-kb.css).
-      // Волну под заголовком рисует animations.js → initEqLines.
+      // Волны под заголовком больше нет: янтарную кривую .nr-eqline убрали
+      // (animations.js → initEqLines удалена).
       kb: {
         title: 'База знаний',
         subtitle: 'Реально много полезной информации',
@@ -347,7 +353,7 @@ const CONFIG = {
 
     en: {
       nav: {
-        logoHint: 'Here you can learn <span class="nr-ab-hint-accent">about me</span>',
+        logoHint: 'Here you can learn <button type="button" class="nr-ab-hint-accent nr-logo-hint-about" onclick="hideLogoHint(); openAboutModal()">about me</button>',
         abPlayer: 'A/B Demos',
         services: 'Services',
         faq: 'FAQ',
@@ -381,7 +387,10 @@ const CONFIG = {
         },
         btnPlayer: 'Hear A/B Demos',
         btnReviews: 'Reviews',
-        aboutPhotoBadge: 'About'
+        aboutPhotoBadge: 'About',
+        // Подсказка внизу главного экрана (index.html → a.nr-hero-scroll-hint):
+        // текст со стрелкой вниз, клик плавно прокручивает к плееру (#player).
+        scrollHint: 'Scroll down'
       },
       player: {
         title: 'Hear the Difference',
@@ -504,7 +513,8 @@ const CONFIG = {
         title: 'FAQ'
       },
       // Секция-анонс после FAQ (index.html → #kb, вид — css/style/21-kb.css).
-      // Волну под заголовком рисует animations.js → initEqLines.
+      // Волны под заголовком больше нет: янтарную кривую .nr-eqline убрали
+      // (animations.js → initEqLines удалена).
       kb: {
         title: 'Knowledge Base',
         subtitle: 'A lot of genuinely useful information',

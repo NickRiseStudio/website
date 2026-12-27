@@ -533,8 +533,9 @@
   #trackListContainer > div:hover {
     transform: translateY(-4px);
     /* Наведение — как у карточек отзывов (css/style/18-reviews.css →
-       #reviews .review-card:hover): тень подъёма тоже короткая и мягкая. */
-    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4), 0 0 20px rgba(245, 158, 11, 0.14);
+       #reviews .review-card:hover): тень подъёма тоже короткая и мягкая.
+       Янтарного свечения по краям нет — только тёмная тень. */
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
   }
 
   #trackListContainer > div:hover::after { animation: nrCardSheen 1.35s var(--nr-ease); }

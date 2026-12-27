@@ -151,7 +151,9 @@ function createTrackAudioEntry(track) {
     audioA,
     audioB,
     source: 'after',
-    volume: 0.9,
+    // Громкость общая на все треки (js/state.js → deckVolume): сюда только
+    // копируется, чтобы пара могла звучать сама по себе.
+    volume: deckVolume,
     // Трек слушают (не пауза): нужно, чтобы после буферизации продолжить самим.
     wantPlay: false,
     bufferGate: false,
@@ -1224,11 +1226,15 @@ window.nrAudioWarm = {
 
 
 function changeDeckVolume(val) {
-  if (!activeTrackId) return;
-  const item = trackAudioMap[activeTrackId];
-  if (!item) return;
+  /* Громкость одна на все треки: пишем её в общее состояние и раздаём всем уже
+     созданным парам. Треки, которых ещё нет в trackAudioMap, получат её при
+     создании (createTrackAudioEntry → volume: deckVolume), поэтому ползунок
+     стоит на одном и том же значении, на каком бы треке его ни крутили. */
+  deckVolume = parseFloat(val);
+  Object.keys(trackAudioMap).forEach(id => { trackAudioMap[id].volume = deckVolume; });
 
-  item.volume = parseFloat(val);
+  if (!activeTrackId) return;
+  if (!trackAudioMap[activeTrackId]) return;
   applyAudioVolumes(activeTrackId, false);
 }
 

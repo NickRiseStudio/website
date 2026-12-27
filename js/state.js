@@ -4,10 +4,10 @@
 // Требует: config.js, smoothscroll-nr.js и inline-настройку Lenis (index.html).
 // Владеет состоянием, которое читают ВСЕ остальные файлы:
 //   currentLang, activeTrackLang, activeTrackId, currentTrackPage,
-//   trackAudioMap, audioCacheStampValue, suppressCardEnterAnimation.
+//   trackAudioMap, deckVolume, audioCacheStampValue, suppressCardEnterAnimation.
 // Блоки файла:
 //   1. Переменные состояния.
-//   2. Данные аудиодвижка (trackAudioMap, штамп обхода кэша).
+//   2. Данные аудиодвижка (trackAudioMap, deckVolume, штамп обхода кэша).
 //   3. Общие помощники: scheduleScrollTriggerRefresh (ScrollTrigger.refresh()
 //      схлопнут в один вызов), bindTapControl (тап на телефоне).
 //   4. Бутстрап: DOMContentLoaded → init*(), load → refresh, document.fonts.ready.
@@ -24,7 +24,11 @@ let currentTrackPage = 0;
 let suppressCardEnterAnimation = false;
 
 // ── 2. ДАННЫЕ АУДИОДВИЖКА ────────────────────────────────────────────────
-const trackAudioMap = {}; // { trackId: { audioA, audioB, source: 'before'|'after', volume: 0.9 } }
+// Громкость ОДНА на все треки: ползунок в нижнем пульте меняет её сразу всем
+// парам (js/player-audio.js → changeDeckVolume), новая пара рождается с ней же
+// (createTrackAudioEntry). Поэтому item.volume у всех записей одинаковый.
+let deckVolume = 0.9;
+const trackAudioMap = {}; // { trackId: { audioA, audioB, source: 'before'|'after', volume } }
 // Штамп для обхода кэша аудио (см. audioUrl): один на всю сессию страницы,
 // чтобы адреса внутри одного захода не расходились.
 let audioCacheStampValue = '';

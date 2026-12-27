@@ -136,8 +136,9 @@
    НЕ трогают margin-block-end (зазоры 24px между блоками остаются).
 
    Правило живёт только в min-width: 1024px. На телефоне и планшете
-   раскладка своя — блоки max-width: 1023.98px / 639px выше, там колонка уже
-   flex с justify-content: flex-end, и эти правила её не касаются. */
+   раскладка своя — там колонка уже flex, а свободное место делят распорки
+   ::before/::after (нижняя четверть, css/style/05-hero-photo.css), и эти
+   правила её не касаются. */
   #hero .grid > div.space-y-6 {
     display: flex;
     flex-direction: column;
@@ -179,7 +180,11 @@
    КНОПКИ. text-base (16px) → 17px и py-4 (16px) → 18px. Кегль на шаг
    крупнее ПК: планшет держат дальше от глаз, чем монитор, поэтому те же
    16px на нём читаются мельче. Ширину не трогаем — её задают sm:min-w из
-   разметки. */
+   разметки.
+   :not(.nr-hero-scroll-hint) — подсказка «Листайте вниз» тоже ссылка на
+   #player, но это не кнопка: её кегль (16px на телефоне, 19px на планшете и
+   компьютере) и паддинги задаёт css/style/03-hero-layout.css, сюда она
+   попадать не должна. */
 @media (min-width: 640px) and (max-width: 1023.98px) {
   .hero-genres-line {
     font-size: clamp(18px, 2.6vw, 21px);
@@ -189,7 +194,7 @@
     font-size: 20px;
   }
 
-  #hero a[href="#player"],
+  #hero a[href="#player"]:not(.nr-hero-scroll-hint),
   #hero a[href="#reviews"] {
     font-size: 17px;
     padding-top: 18px;

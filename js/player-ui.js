@@ -43,19 +43,18 @@ function updateTrackLangButtonsUI(lang = activeTrackLang) {
   const ruBtn = document.getElementById('trackLangRuBtn');
   const enBtn = document.getElementById('trackLangEnBtn');
   const baseClasses = 'track-lang-btn py-2 px-4 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap flex-shrink-0';
-  const activeClasses = `${baseClasses} is-active bg-amber-500 text-slate-950 border border-amber-500 shadow-md shadow-amber-500/20`;
+  // Активная кнопка — плоская нейтральная плашка, БЕЗ янтаря: фон, текст, рамку
+  // активного состояния задаёт css/style/16-track-lang.css →
+  // .track-lang-btn.is-active. Здесь только ширина рамки (border): у неактивной
+  // её дают утилиты (border border-gray-800/80), и без border активная кнопка
+  // при переключении «прыгала» бы на 2px.
+  const activeClasses = `${baseClasses} is-active border`;
   const inactiveClasses = `${baseClasses} bg-[#090C12] border border-gray-800/80 text-gray-400 hover:text-white`;
 
-  if (ruBtn) {
-    ruBtn.className = lang === 'ru' ? activeClasses : inactiveClasses;
-    const dot = ruBtn.querySelector('.track-lang-dot');
-    if (dot) dot.className = `track-lang-dot w-2 h-2 rounded-full flex-shrink-0 ${lang === 'ru' ? 'bg-slate-950' : 'bg-transparent'}`;
-  }
-  if (enBtn) {
-    enBtn.className = lang === 'en' ? activeClasses : inactiveClasses;
-    const dot = enBtn.querySelector('.track-lang-dot');
-    if (dot) dot.className = `track-lang-dot w-2 h-2 rounded-full flex-shrink-0 ${lang === 'en' ? 'bg-slate-950' : 'bg-transparent'}`;
-  }
+  // Точки-индикатора в кнопках больше нет — активный язык показывает только
+  // плашка (.track-lang-btn.is-active).
+  if (ruBtn) ruBtn.className = lang === 'ru' ? activeClasses : inactiveClasses;
+  if (enBtn) enBtn.className = lang === 'en' ? activeClasses : inactiveClasses;
 }
 
 // targetPage: 0 — первая страница языка (обычное переключение),
@@ -1693,7 +1692,7 @@ function updateMasterDeckUI() {
   if (!track) return;
 
   const currentDevice = getDeviceType();
-  const item = trackAudioMap[activeTrackId] || { source: 'after', volume: 0.9 };
+  const item = trackAudioMap[activeTrackId] || { source: 'after', volume: deckVolume };
   const isPlaying = isAudioPlaying(activeTrackId);
   // Что именно нарисовано сейчас — сверяется в syncPlayStateUI.
   deckUiPlaying = isPlaying;
@@ -1881,12 +1880,12 @@ function createTrackCard(track, { isVerticalView, currentDevice, withId = true, 
     ? `p-3 rounded-2xl border transition-all duration-300 cursor-pointer flex flex-col gap-3 group ${
         isSelected
           ? 'nr-track-selected border-amber-500 shadow-lg shadow-amber-500/10'
-          : 'bg-[#0B0E15] border-gray-800/80 hover:border-amber-500/40 hover:bg-[#0F131E]'
+          : 'bg-[#0B0E15] border-gray-800/80 hover:bg-[#0F131E]'
       }`
     : `p-4 rounded-2xl border transition-all duration-300 cursor-pointer flex items-center justify-between gap-3.5 group ${
         isSelected
           ? 'nr-track-selected border-amber-500 shadow-lg shadow-amber-500/10'
-          : 'bg-[#0B0E15] border-gray-800/80 hover:border-amber-500/40 hover:bg-[#0F131E]'
+          : 'bg-[#0B0E15] border-gray-800/80 hover:bg-[#0F131E]'
       }`
   );
 
@@ -2060,12 +2059,12 @@ function renderTrackList(animate = false) {
         ? `p-3 rounded-2xl border transition-all duration-300 cursor-pointer flex flex-col gap-3 group ${
             isSelected 
               ? 'nr-track-selected border-amber-500 shadow-lg shadow-amber-500/10' 
-              : 'bg-[#0B0E15] border-gray-800/80 hover:border-amber-500/40 hover:bg-[#0F131E]'
+              : 'bg-[#0B0E15] border-gray-800/80 hover:bg-[#0F131E]'
           }`
         : `p-4 rounded-2xl border transition-all duration-300 cursor-pointer flex items-center justify-between gap-3.5 group ${
             isSelected 
               ? 'nr-track-selected border-amber-500 shadow-lg shadow-amber-500/10' 
-              : 'bg-[#0B0E15] border-gray-800/80 hover:border-amber-500/40 hover:bg-[#0F131E]'
+              : 'bg-[#0B0E15] border-gray-800/80 hover:bg-[#0F131E]'
           }`
       );
 

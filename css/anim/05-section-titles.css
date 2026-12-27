@@ -1,9 +1,12 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   css/anim/05-section-titles.css — ЗАГОЛОВКИ СЕКЦИЙ: КРИВАЯ ЭКВАЛАЙЗЕРА
-   Что: SVG-линия эквалайзера под заголовками: рисование при появлении
-        и точка на конце.
-   Разметку создаёт: animations.js → .nr-eqline в #player, #services, #faq,
-                    #contacts, #reviews.
+   css/anim/05-section-titles.css — ЗАГОЛОВКИ СЕКЦИЙ: ВОЛНА ЭКВАЛАЙЗЕРА УБРАНА
+   Что: здесь была янтарная SVG-волна .nr-eqline под заголовками разделов
+        (прочерчивалась при появлении, с точкой на конце) — рисовала её
+        animations.js → initEqLines в #player, #services, #faq, #contacts,
+        #reviews и #kb. Янтарных акцентов на странице стало слишком много и
+        главные (кнопки-CTA, плеер) потерялись, поэтому волна убрана целиком:
+        initEqLines удалена, правила .nr-eqline ушли отсюда и из 12-reveal.css.
+   Что осталось: только позиционирование секций (position: relative).
    Подключён: index.html, после всех css/style/*; здесь после 04-hero.css, до 06-tracks.css.
    Группы блоков в файле: 1 (общие).
    ═══════════════════════════════════════════════════════════════════════ */
@@ -19,39 +22,10 @@
    между ними не остаётся полосы без правил. Печатаются только те группы,
    блоки которых в файле есть. */
 
-/* ═══ ЗАГОЛОВКИ СЕКЦИЙ — рисующаяся кривая эквалайзера (css/style/04-sections.css) ═══ */
-
 /* ═══ 1. ОБЩИЕ — ВСЕ УСТРОЙСТВА ═════════════════════════════════════════════ */
 
+/* Секции-разделы — опорные для абсолютно спозиционированных декораций
+   внутри них (свечения, подсветки, canvas плеера). В разметке класс relative
+   есть только у #player, остальным его давало это правило — поэтому оно
+   остаётся, хотя правила волны .nr-eqline удалены. */
 #player, #services, #faq, #contacts, #reviews { position: relative; }
-
-.nr-eqline {
-  display: block;
-  width: min(230px, 60%);
-  height: 22px;
-  margin: 10px auto 0;
-  overflow: visible;
-}
-
-.nr-eqline path {
-  fill: none;
-  stroke: url(#nr-eqgrad);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 320;
-  stroke-dashoffset: 320;
-}
-
-.nr-eqline.nr-in path { animation: nrDraw 1.5s var(--nr-ease) forwards; }
-
-.nr-eqline circle { fill: var(--nr-amber-lt); opacity: 0; }
-
-.nr-eqline.nr-in circle { animation: nrDot 1.9s ease forwards 0.7s; }
-
-@keyframes nrDraw { to { stroke-dashoffset: 0; } }
-
-@keyframes nrDot {
-  0%   { opacity: 0; r: 0; }
-  60%  { opacity: 1; r: 3.4; }
-  100% { opacity: 0.85; r: 2.6; }
-}

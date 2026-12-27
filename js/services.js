@@ -231,12 +231,6 @@ function renderServices() {
       </li>
     `).join('');
 
-    const rackUnitText = s.id === 'mixing'
-      ? 'RACK UNIT // MIX'
-      : s.id === 'mix-master'
-      ? 'RACK UNIT // MIX-MASTERING'
-      : 'RACK UNIT // MASTERING';
-
     let fromLabel = currentLang === 'ru' ? 'от' : 'from';
     let displayPrice = price;
 
@@ -276,9 +270,6 @@ function renderServices() {
           <div class="service-card-top flex flex-col">
             <div class="service-card-meta flex justify-between items-center mb-4 opacity-40">
               <div class="rack-bolt"></div>
-              <div class="text-[10px] font-mono text-gray-400 tracking-widest uppercase">
-                ${rackUnitText}
-              </div>
               <div class="rack-bolt"></div>
             </div>
 
@@ -313,9 +304,6 @@ function renderServices() {
           <div class="service-card-back-top flex flex-col">
             <div class="service-card-meta flex justify-between items-center mb-4 opacity-40">
               <div class="rack-bolt"></div>
-              <div class="text-[10px] font-mono text-gray-400 tracking-widest uppercase">
-                ${rackUnitText}
-              </div>
               <div class="rack-bolt"></div>
             </div>
 

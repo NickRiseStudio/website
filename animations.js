@@ -1104,37 +1104,19 @@
   window.NickRiseAnimations = window.NickRiseAnimations || {};
   window.NickRiseAnimations.animateHeroTitle = animateHeroTitle;
 
-  /* ═══ КРИВАЯ ЭКВАЛАЙЗЕРА ПОД ЗАГОЛОВКАМИ СЕКЦИЙ (css/anim/05-section-titles.css) ═══ */
+  /* ═══ КРИВАЯ ЭКВАЛАЙЗЕРА ПОД ЗАГОЛОВКАМИ СЕКЦИЙ — УБРАНА ═══════════════════
+     Здесь была initEqLines(): она вставляла под h2 каждого раздела (#player,
+     #services, #faq, #contacts, #reviews, #kb) SVG-волну .nr-eqline с янтарным
+     градиентом #nr-eqgrad и точкой на конце, а прочерчивание запускала через
+     observeReveal (стили — css/anim/05-section-titles.css и 12-reveal.css).
+     Янтарных акцентов на странице стало слишком много и главные (кнопки-CTA,
+     плеер) потерялись, поэтому волна убрана целиком: SVG больше не создаётся,
+     градиент #nr-eqgrad в документ не добавляется (он был нужен только ей),
+     правила .nr-eqline из CSS удалены.
 
-  function initEqLines() {
-    var defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    defs.setAttribute('width', '0');
-    defs.setAttribute('height', '0');
-    defs.setAttribute('aria-hidden', 'true');
-    defs.style.position = 'absolute';
-    defs.innerHTML = '<defs><linearGradient id="nr-eqgrad" x1="0" y1="0" x2="1" y2="0">' +
-      '<stop offset="0%" stop-color="#F59E0B" stop-opacity="0"/>' +
-      '<stop offset="35%" stop-color="#FBBF24" stop-opacity="1"/>' +
-      '<stop offset="70%" stop-color="#F59E0B" stop-opacity="1"/>' +
-      '<stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/></defs>';
-    document.body.appendChild(defs);
-
-    ['#player', '#services', '#faq', '#contacts', '#reviews', '#kb'].forEach(function (sel) {
-      var sec = $(sel);
-      if (!sec) return;
-      var h2 = $('h2', sec);
-      if (!h2 || !h2.parentElement || $('.nr-eqline', h2.parentElement)) return;
-
-      var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('class', 'nr-eqline');
-      svg.setAttribute('viewBox', '0 0 240 24');
-      svg.setAttribute('aria-hidden', 'true');
-      svg.innerHTML = '<path d="M2 18C24 18 32 7 54 7C78 7 84 19 108 15C130 11 138 4 164 8C188 12 196 18 210 13C222 9 230 12 238 12"/>' +
-        '<circle cx="54" cy="7" r="0"/>';
-      h2.parentElement.appendChild(svg);
-      observeReveal(svg);
-    });
-  }
+     Отступы под заголовками, которые были подобраны под высоту волны, тоже
+     пересмотрены: см. css/style/04-sections.css → «ОТСТУП ПОД ЗАГОЛОВКАМИ
+     СЕКЦИЙ НА ТЕЛЕФОНЕ», css/style/21-kb.css → «.nr-kb-head». */
 
   /* ═══ ПОЯВЛЕНИЕ ПРИ ПРОКРУТКЕ (css/anim/12-reveal.css) ══════════════════ */
 
@@ -1159,9 +1141,8 @@
     revealObserver = new IntersectionObserver(function (ents) {
       ents.forEach(function (en) {
         /* Появление строго один раз: nr-in не снимается, элемент сразу
-           снимается с наблюдения — кривая под заголовком секции рисуется
-           единожды, а плитки контактов и ленты отзывов не пропадают при
-           прокрутке вверх. */
+           снимается с наблюдения — плитки контактов и ленты отзывов не
+           пропадают при прокрутке вверх. */
         if (!en.isIntersecting) return;
         en.target.classList.add('nr-in');
         revealObserver.unobserve(en.target);
@@ -2527,7 +2508,7 @@
   /* ═══ СТАРТ ════════════════════════════════════════════════════════════════
      Инициализация разбита на две очереди. Первая — то, что видно сразу
      (кольца героя, полоска прокрутки, появление карточек). Вторая — декор ниже
-     первого экрана: кривые под заголовками, canvas плеера, метки карточек.
+     первого экрана: canvas плеера, оформление карточек, слайды героя.
 
      Раньше всё собиралось подряд в одном DOMContentLoaded, и на телефоне это
      давало один «залипший» кадр: замер показал ~120 мс в одном кадре, почти
@@ -2535,7 +2516,7 @@
      телефоне это несколько секунд), пользователь как раз начинает листать —
      именно эти блокировки и чувствуются как «фризы». */
 
-  var LATER_TASKS = [initToastMeter, initEqLines, initPlayerSectionEq, decorateServices, decorateTracks, initHeroSlideshow];
+  var LATER_TASKS = [initToastMeter, initPlayerSectionEq, decorateServices, decorateTracks, initHeroSlideshow];
   var laterStarted = false;
 
   /* Очередь выполняется порциями по ~6 мс: между порциями браузер успевает
