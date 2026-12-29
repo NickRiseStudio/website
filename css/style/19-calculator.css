@@ -553,7 +553,7 @@
   border: 0;
   border-radius: 14px;
   background: linear-gradient(135deg, #fbbf24, #d97706);
-  color: #0B0E14;
+  color: #000000;
   font-family: inherit;
   font-size: 15px;
   font-weight: 900;
@@ -706,7 +706,7 @@
   border: 0;
   border-radius: 14px;
   background: linear-gradient(135deg, #ffd75e, #e0a10b);
-  color: #0B0E14;
+  color: #000000;
   font-family: inherit;
   font-size: 14px;
   font-weight: 900;
@@ -740,7 +740,7 @@
   border: 0;
   border-radius: 14px;
   background: #d97706;
-  color: #0B0E14;
+  color: #000000;
   font-family: inherit;
   font-size: 14px;
   font-weight: 900;

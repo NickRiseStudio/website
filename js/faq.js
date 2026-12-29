@@ -168,7 +168,7 @@ function openFaqItem(id) {
     svg.style.transform = 'rotate(45deg) scale(1.2)';
   }
   if (icon) {
-    icon.classList.add('bg-amber-500', 'text-slate-950', 'border-amber-400', 'shadow-md', 'shadow-amber-500/20');
+    icon.classList.add('bg-amber-500', 'nr-amber-ink', 'border-amber-400', 'shadow-md', 'shadow-amber-500/20');
     icon.classList.remove('bg-gray-900', 'text-amber-500', 'border-gray-800');
   }
 
@@ -222,7 +222,7 @@ function closeFaqItem(id) {
     svg.style.transform = 'rotate(0deg) scale(1)';
   }
   if (icon) {
-    icon.classList.remove('bg-amber-500', 'text-slate-950', 'border-amber-400', 'shadow-md', 'shadow-amber-500/20');
+    icon.classList.remove('bg-amber-500', 'nr-amber-ink', 'border-amber-400', 'shadow-md', 'shadow-amber-500/20');
     icon.classList.add('bg-gray-900', 'text-amber-500', 'border-gray-800');
   }
 

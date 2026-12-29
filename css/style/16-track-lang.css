@@ -1,9 +1,9 @@
 /* ═══════════════════════════════════════════════════════════════════════
    css/style/16-track-lang.css — ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКА ЛЕНТЫ A/B
-   Что: две кнопки RU/EN, активное состояние, точка-индикатор, узкие экраны.
-   Разметку создаёт: js/player-ui.js → updateTrackLangButtonsUI.
+   Что: две кнопки RU/EN, ползунок выбранного языка, узкие экраны.
+   Ползунок ведёт: js/player-ui.js → updateTrackLangButtonsUI (data-lang).
    Подключён: index.html, после 15-faq-text.css, до 17-contacts.css.
-   Группы блоков в файле: 1, 5, 6, 7 (узкий телефон), 9 (уменьшить движение).
+   Группы блоков в файле: 1, 5, 6, 7 (узкий телефон), 8 (ввод), 9 (уменьшить движение).
    ═══════════════════════════════════════════════════════════════════════ */
 
 /* ── ПОРЯДОК БЛОКОВ В ФАЙЛЕ (одинаков во всех css/style и css/anim) ──
@@ -28,7 +28,10 @@
   flex-wrap: nowrap !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 6px !important;
+  /* Зазора нет: корпус делится ровно пополам, и ползунок встаёт точно под
+     кнопку — как у переключателя BEFORE / AFTER (css/style/13-switchers.css →
+     .deck-slider-pill-desktop). */
+  gap: 0 !important;
   padding: 4px !important;
   background-color: #090C12 !important;
   border: 1px solid rgba(55, 65, 81, 0.8) !important;
@@ -37,6 +40,35 @@
   width: fit-content !important;
   max-width: 100% !important;
   margin: 0 auto !important;
+  /* Опора для ползунка; overflow — чтобы он не вылезал за скругление корпуса. */
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+/* ── ПОЛЗУНОК ВЫБРАННОГО ЯЗЫКА ────────────────────────────────────────────
+   Едет под кнопкой, как плашка BEFORE / AFTER: та же кривая и время
+   (0.52s), тот же приём с атрибутом на корпусе — data-lang вместо
+   data-source. Плашка плоская и серая (#1A202C — как у ползунка RU/EN в
+   шапке, css/style/13-switchers.css → .lang-slider-pill): янтаря здесь нет. */
+.track-lang-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  background: #1A202C;
+  border-radius: 12px;
+  transition: transform 0.52s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1;
+  pointer-events: none;
+}
+
+#trackLangSwitcher[data-lang="en"] .track-lang-pill {
+  transform: translate3d(0, 0, 0);
+}
+
+#trackLangSwitcher[data-lang="ru"] .track-lang-pill {
+  transform: translate3d(100%, 0, 0);
 }
 
 .track-lang-btn {
@@ -47,7 +79,13 @@
   justify-content: center !important;
   gap: 6px !important;
   white-space: nowrap !important;
-  flex-shrink: 0 !important;
+  /* Обе кнопки делят корпус пополам: ползунок (50% корпуса) попадает ровно
+     под кнопку, даже если подписи разной длины. */
+  flex: 1 1 0 !important;
+  position: relative;
+  z-index: 2;
+  /* Своей подложки нет — она у ползунка под кнопкой. */
+  background: transparent;
   padding: 8px 16px !important;
   font-size: 12px !important;
   font-weight: 700 !important;
@@ -55,37 +93,28 @@
   cursor: pointer !important;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
   min-width: 135px !important;
+  /* Третья градация шкалы яркости (#9CA3AF) — см. css/style/01-base.css.
+     Ничего ярче второй градации (#D1D5DB) у этих подписей нет. */
+  color: #9CA3AF !important;
 }
 
-/* ── АКТИВНАЯ КНОПКА ЯЗЫКА — ПЛОСКАЯ, БЕЗ ЯНТАРЯ И БЕЗ 3D ─────────────────
-   Раньше выбранный язык горел янтарной плашкой: bg-amber-500 text-slate-950
-   в разметке (index.html) и в js/player-ui.js → updateTrackLangButtonsUI.
-   Янтарных акцентов на странице стало слишком много, главные (CTA, плеер)
-   потерялись, поэтому активная кнопка теперь та же плашка, что у ползунка
-   RU/EN в шапке (css/style/13-switchers.css → .lang-slider-pill): ровный
-   серый цвет. Градиент, блик (inset-тень) и внешняя тень убраны — из-за них
-   плашка выглядела объёмной; остался только плоский цвет.
-
-   ПОЧЕМУ ЦВЕТА ЗДЕСЬ, А НЕ УТИЛИТАМИ TAILWIND. tailwind.css собран заранее
-   (сборки в репозитории нет), и классов вроде bg-[#1A202C] или
-   border-gray-600 в нём просто нет — утилита молча не сработала бы.
-   !important — по той же причине, что и в размерах: базовое правило
-   .track-lang-btn выше тоже всё задаёт через !important, да и у неактивной
-   кнопки фон/рамку/цвет дают утилиты из разметки.
-
-   Ширина рамки (border) приходит из разметки: у активной кнопки это класс
-   border, у неактивной — border border-gray-800/80. Обе рамки 1px, поэтому
-   при переключении языка кнопки не «прыгают» на 2px. */
-.track-lang-btn.is-active {
-  background: #1A202C !important;
-  color: #FFFFFF !important;
-  border-color: #4a505b !important;
-  box-shadow: none !important;
+/* Нажатие (палец/кнопка опущены) — вторая градация. */
+.track-lang-btn:active {
+  color: #D1D5DB !important;
 }
 
-/* Точки-индикатора в кнопках нет: активный язык показывает только плашка.
-   Раньше здесь были правила .track-lang-dot — они удалены вместе с самой
-   точкой (разметка index.html и js/player-ui.js → updateTrackLangButtonsUI). */
+/* ── ВЫБРАННЫЙ ЯЗЫК — ПОЛЗУНОК ПОД КНОПКОЙ ────────────────────────────────
+   Плашку рисует .track-lang-pill (выше). У самих кнопок ни фона, ни рамки —
+   рамка одна, у корпуса переключателя; так же устроен BEFORE / AFTER в
+   пульте (css/style/13-switchers.css → .deck-slider-pill-desktop).
+   Здесь только цвет подписи: выбранная — вторая градация белого (#D1D5DB),
+   остальные остаются на третьей (#9CA3AF, базовое правило .track-lang-btn).
+   Селектор по data-lang на корпусе (2,1,0) сильнее и базового правила, и
+   :hover из группы 8 — у выбранной кнопки подпись не меняется при наведении. */
+#trackLangSwitcher[data-lang="en"] #trackLangEnBtn,
+#trackLangSwitcher[data-lang="ru"] #trackLangRuBtn {
+  color: #D1D5DB !important;
+}
 
 @keyframes nrLangVaporOut {
   0% {
@@ -164,13 +193,31 @@
 
 @media (max-width: 380px) {
   #trackLangSwitcher {
-    gap: 4px !important;
     padding: 3px !important;
+  }
+  /* Ползунок подтягивается под тот же отступ в 3px, что и корпус: иначе он
+     вылезал бы за кромку плашки и не совпадал с кнопкой по высоте. */
+  .track-lang-pill {
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
   }
   .track-lang-btn {
     min-width: 120px !important;
     padding: 7px 10px !important;
     font-size: 11px !important;
+  }
+}
+
+/* ═══ 8. ВВОД (hover / pointer) ══════════════════════════════════════════════ */
+
+/* Наведение — вторая градация белого (#D1D5DB), не ярче. Утилита
+   hover:text-white из разметки и js/player-ui.js убрана: её правило в
+   01-base.css красило подпись в чистый белый. */
+@media (hover: hover) and (pointer: fine) {
+  .track-lang-btn:hover {
+    color: #D1D5DB !important;
   }
 }
 

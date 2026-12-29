@@ -4,7 +4,7 @@
         кроссфейда, состояние загрузки.
    Разметку создаёт: js/player-ui.js → initPlayer, setDeckBuffering.
    Подключён: index.html, после всех css/style/*; здесь после 06-tracks.css, до 08-services.css.
-   Группы блоков в файле: 1 (общие).
+   Группы блоков в файле: 1 (общие), 8 (ввод).
    ═══════════════════════════════════════════════════════════════════════ */
 
 /* ── ПОРЯДОК БЛОКОВ В ФАЙЛЕ (одинаков во всех css/style и css/anim) ──
@@ -24,35 +24,14 @@
 
 .sticky-player-bar > div { position: relative; z-index: 1; }
 
-/* Свечение верхней кромки при появлении и во время игры */
+/* Свечение при появлении пульта — только тень, янтарных линий по верху нет.
+   100% совпадает с тенью .active (css/style/09-modals.css): пульт — стекло,
+   тёмная тень у него мягкая, поэтому кадр её и повторяет. */
 .sticky-player-bar.active { animation: nrBarPower 0.9s var(--nr-ease); }
 
 @keyframes nrBarPower {
-  0%   { border-top-color: rgba(245, 158, 11, 1); box-shadow: 0 -10px 60px rgba(245, 158, 11, 0.35); }
-  100% { border-top-color: rgba(245, 158, 11, 0.35); box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.9); }
-}
-
-.sticky-player-bar::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -1px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--nr-amber-lt), transparent);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 2;
-}
-
-body.nr-playing .sticky-player-bar::before {
-  animation: nrBarLive 3.4s ease-in-out infinite;
-  will-change: opacity;
-}
-
-@keyframes nrBarLive {
-  0%, 100% { opacity: 0; }
-  50%      { opacity: 0.9; }
+  0%   { box-shadow: 0 -10px 60px rgba(245, 158, 11, 0.35); }
+  100% { box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45), 0 -2px 16px rgba(245, 158, 11, 0.14); }
 }
 
 /* Полоса прогресса: блик + «головка воспроизведения» */
@@ -74,8 +53,6 @@ body.nr-playing .sticky-player-bar::before {
 }
 
 body.nr-playing #deckProgressBar::after { opacity: 1; }
-
-.sticky-player-bar > div:first-child:hover #deckProgressBar::after { opacity: 1; transform: translateY(-50%) scale(1.35); }
 
 .nr-seek-pulse { animation: nrSeekPulse 0.5s ease; }
 
@@ -157,11 +134,19 @@ body.nr-playing .deck-cover { animation: nrSpin 16s linear infinite; }
   100% { transform: translateX(100%); opacity: 0; }
 }
 
-/* Индикация режима: AFTER горит ярче, BEFORE — приглушённо */
-body.nr-src-after .deck-btn-after { box-shadow: 0 0 18px rgba(245, 158, 11, 0.55) !important; }
-
-body.nr-src-before .deck-btn-before { box-shadow: 0 0 18px rgba(16, 185, 129, 0.45) !important; }
-
 .deck-volume { transition: box-shadow 0.3s ease; }
 
 .deck-volume:hover { box-shadow: 0 0 14px rgba(245, 158, 11, 0.4); }
+
+/* ═══ 8. ВВОД (hover / pointer) ══════════════════════════════════════════════ */
+
+/* «Головка воспроизведения» (точка на конце прогресса) увеличивается при
+   наведении мышью на полосу перемотки. Только для настоящего курсора: на
+   касании :hover «залипает» после перемотки (тот же приём —
+   css/style/10-player-bar.css, группа 8). */
+@media (hover: hover) and (pointer: fine) {
+  .sticky-player-bar > div:first-child:hover #deckProgressBar::after {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.35);
+  }
+}

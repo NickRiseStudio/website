@@ -477,7 +477,10 @@ body:has(#stickyPlayerBar.active) {
   }
 }
 
-/* Sticky Bottom Player Bar */
+/* Sticky Bottom Player Bar
+   Стекло то же, что у карточек (css/style/06-services.css → «СТЕКЛО»):
+   полупрозрачная подложка #131824 на 50% и blur(4px) — сквозь пульт видно
+   размытый контент страницы. Янтарной линии сверху нет — кромка без рамки. */
 .sticky-player-bar,
 #stickyPlayerBar {
   position: fixed;
@@ -485,8 +488,9 @@ body:has(#stickyPlayerBar.active) {
   left: 0;
   right: 0;
   z-index: 90;
-  background-color: rgba(9, 11, 18, 0.96);
-  border-top: 1px solid rgba(245, 158, 11, 0.35);
+  background-color: rgba(19, 24, 36, 0.5);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   transform: translate3d(0, calc(100% + 24px), 0);
   -webkit-transform: translate3d(0, calc(100% + 24px), 0);
@@ -505,7 +509,15 @@ body:has(#stickyPlayerBar.active) {
   transform: translate3d(0, 0, 0) !important;
   -webkit-transform: translate3d(0, 0, 0) !important;
   opacity: 1;
-  box-shadow: 0 -10px 45px rgba(0, 0, 0, 0.95), 0 -2px 16px rgba(245, 158, 11, 0.14);
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45), 0 -2px 16px rgba(245, 158, 11, 0.14);
+}
+
+/* Без размытия подложка плотнее — как у карточек (css/style/06-services.css). */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sticky-player-bar,
+  #stickyPlayerBar {
+    background-color: rgba(13, 17, 25, 0.94);
+  }
 }
 
 /* ═══ 8. ВВОД: hover / pointer ══════════════════════════════════════════════ */

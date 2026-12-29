@@ -252,11 +252,10 @@ html.nr-ab-hint #stickyPlayerBar .deck-source-switch {
 #stickyPlayerBar::after {
   content: '';
   position: absolute;
-  /* Не inset: 0. Слой должен начинаться ВЫШЕ верхней кромки пульта: рамка
-     (border-top), янтарная линия ::before (top: -1px) и свечение полосы
-     прогресса (#deckProgressBar, box-shadow 0 0 12px) торчат за padding-box.
-     Пульт поднят над оверлеем (z-index 200 против 150), поэтому всё, что
-     вылезает за его верх, оверлей не гасит — и над полосой перемотки
+  /* Не inset: 0. Слой должен начинаться ВЫШЕ верхней кромки пульта: свечение
+     полосы прогресса (#deckProgressBar, box-shadow 0 0 12px) торчит за
+     padding-box. Пульт поднят над оверлеем (z-index 200 против 150), поэтому
+     всё, что вылезает за его верх, оверлей не гасит — и над полосой перемотки
      оставалась светлая полоска. Запас 16px накрывает и её. */
   inset: -16px 0 0 0;
   z-index: 20;
@@ -464,7 +463,7 @@ html.nr-ab-hint #stickyPlayerBar::after {
 .nr-calc-hint-dot:focus-visible {
   background: #F59E0B;
   border-color: #F59E0B;
-  color: #0C0E12;
+  color: #000000;
   box-shadow: 0 0 12px rgba(245, 158, 11, 0.6);
   outline: none;
 }

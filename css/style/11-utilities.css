@@ -116,11 +116,12 @@
   border-bottom-color: transparent;
 }
 
-/* Размытия фона (backdrop-filter) у панелей нет — ни у .mixer-track-fixed,
-   .sticky-player-bar, .modal-overlay, .nr-ab-overlay, ни у шапки. Оно есть
-   только у «стеклянных» карточек (css/style/06-services.css → «СТЕКЛО»).
-   Поэтому плотность фона панелей при прокрутке НЕ меняется: она постоянная,
-   без скачков между 0.96 и 0.98. */
+/* Размытие фона (backdrop-filter) есть только у «стекла» — у карточек
+   (css/style/06-services.css → «СТЕКЛО») и у нижнего пульта
+   (css/style/09-modals.css → .sticky-player-bar). У остальных панелей
+   (.mixer-track-fixed, .modal-overlay, .nr-ab-overlay, шапка) его нет.
+   Поэтому плотность фона этих панелей при прокрутке НЕ меняется: она
+   постоянная, без скачков между 0.96 и 0.98. */
 /* Fast touch response: eliminates mobile tap delay */
 a, button, [role="button"], input, select, textarea, .cursor-pointer {
   touch-action: manipulation;
@@ -144,6 +145,33 @@ a, button, [role="button"], input, select, textarea, .cursor-pointer {
   white-space: nowrap !important;
   display: inline-block;
   max-width: 100%;
+}
+
+/* ═══ ЧЁРНЫЙ ТЕКСТ НА ЯНТАРНОЙ ЗАЛИВКЕ ══════════════════════════════════════
+   Надписи и глифы на янтарных кнопках — чистое чёрное #000000. На янтаре
+   #F59E0B это максимальный контраст 9.8:1 (белый давал 2.15:1 и не читался,
+   холодный text-slate-950 #020617 — 9.4:1, но с синеватым оттенком).
+   Свои классы, а не text-[#000000]: Tailwind v4 собирает только утилиты,
+   бывшие в разметке на момент сборки, а tailwind.css руками не правим.
+   !important — на этих же элементах цвет задают утилиты разметки (text-gray-300
+   и прочие) и правила секций; цвет кнопки должен побеждать всегда.
+   .nr-amber-ink              — заливка янтарная всегда (кнопка, плашка);
+   .nr-amber-ink-hover        — янтарь появляется при наведении на саму кнопку;
+   .nr-amber-ink-group-hover  — янтарь появляется при наведении на кнопку-родителя
+                                с классом group (плитки-иконки в кнопках FAQ).
+                                Отдельный класс, а не общий .group:hover: у карточек
+                                трека тоже есть group, и общее правило красило бы
+                                иконку play на тёмной кнопке до появления янтаря. */
+.nr-amber-ink {
+  color: #000000 !important;
+}
+
+.nr-amber-ink-hover:hover {
+  color: #000000 !important;
+}
+
+.group:hover .nr-amber-ink-group-hover {
+  color: #000000 !important;
 }
 
 /* ═══ 5. ПЛАНШЕТ (640–1023.98px) ════════════════════════════════════════════ */

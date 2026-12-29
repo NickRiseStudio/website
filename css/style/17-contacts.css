@@ -92,11 +92,16 @@
   width: 56px;
   height: 56px;
   border-radius: 14px;
-  background: rgba(12, 14, 18, 0.92);
-  border: 1px solid rgba(245, 158, 11, 0.55);
+  /* Рамка — стеклянная кромка карточек сайта (css/style/06-services.css →
+     «СТЕКЛО»: 1px rgba(255,255,255,0.14) и блик по верхнему ребру). Подложки
+     нет: только прозрачный блюр, сквозь кнопку виден размытый контент
+     страницы. Иконка остаётся янтарной. */
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   color: #F59E0B;
   transition: color 0.3s ease,
-              border-color 0.3s ease,
               box-shadow 0.3s ease,
               transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   -webkit-tap-highlight-color: transparent;
@@ -355,16 +360,17 @@ body:has(#stickyPlayerBar.active) .nr-social-rail {
 
 /* ═══ 8. ВВОД (hover: hover) and (pointer: fine) ════════════════════════════ */
 
-/* Иконки соцсетей: наведение мышью — иконка светлеет, рамка и свечение
-   вспыхивают, слева подъезжает бабл с подписью. На касании правила не
-   работают: там остаётся :active. Фокус с клавиатуры показывает то же самое —
-   подсказка не должна быть доступна только мыши. */
+/* Иконки соцсетей: наведение мышью — иконка светлеет и вокруг кнопки
+   вспыхивает свечение, слева подъезжает бабл с подписью. На касании правила
+   не работают: там остаётся :active. Фокус с клавиатуры показывает то же
+   самое — подсказка не должна быть доступна только мыши. */
 @media (hover: hover) and (pointer: fine) {
   .nr-social-btn:hover,
   .nr-social-btn:focus-visible {
     color: #FDE68A;
-    border-color: rgba(245, 158, 11, 0.95);
-    box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+    /* Блик по верхнему ребру остаётся: свечение добавляется к нему, а не
+       заменяет стеклянную кромку. */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 14px rgba(245, 158, 11, 0.35);
   }
 
   .nr-social-btn:hover .nr-social-tip,

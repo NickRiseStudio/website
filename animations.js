@@ -110,6 +110,77 @@
     return st;
   }
 
+  /* ═══ РЕАЛЬНЫЙ СПЕКТР ТРЕКА (AnalyserNode из js/player-audio.js) ════════════
+     Когда дорожка подключена к звуковому тракту, вместо симуляции берём
+     фактические бины БПФ: раскладываем их логарифмически на те же NB полос,
+     усредняем, поднимаем тихие полосы лёгкой гаммой и прогоняем через тот же
+     atk/rel и peak-hold, что и симуляцию. Переключения режимов не видно —
+     меняется только источник значений. */
+
+  var SPEC_FREQ_MIN = 40, SPEC_FREQ_MAX = 16000;    // 40 Гц–16 кГц (верха mp3 обрезаны)
+  /* Наклон показа спектра, дБ/окт (как «tilt» в анализаторах): 0 — как есть,
+     низ визуально выше (бас громче в дБ и упирается в потолок шкалы); 3 —
+     «розовый» наклон, картинка ровная. Опора — верх диапазона: низ
+     опускается, верх не меняется, перегруза нет. */
+  var SPEC_TILT = 3;
+  var specBinBuf = null, specBandTop = null, specBandTilt = null, specBandN = 0;
+
+  function updateSpectrumBands(an, dt) {
+    var fftSize = an.fftSize || 1024;
+    var n = an.frequencyBinCount;                   // = fftSize / 2
+    if (!specBinBuf || specBinBuf.length !== n) specBinBuf = new Uint8Array(n);
+    an.getByteFrequencyData(specBinBuf);
+
+    if (!specBandTop || specBandN !== n) {
+      var sr = (an.context && an.context.sampleRate) || 44100;
+      var span = Math.log(SPEC_FREQ_MAX / SPEC_FREQ_MIN);
+      /* Шкала getByteFrequencyData линейна по дБ: min…max децибел → 0…255.
+         Значит 1 дБ = 1/dbSpan в долях шкалы — в этих долях и считаем наклон. */
+      var dbSpan = an.maxDecibels - an.minDecibels;
+      if (!(dbSpan > 0)) dbSpan = 70;
+      specBandTop = new Int32Array(NB);
+      specBandTilt = new Float32Array(NB);
+      var prev = 0;
+      for (var b = 0; b < NB; b++) {
+        var f = SPEC_FREQ_MIN * Math.exp(span * (b / (NB - 1)));
+        var hi = Math.round(f * fftSize / sr);
+        if (hi <= prev) hi = prev + 1;              // у полосы всегда есть хоть один бин
+        if (hi > n) hi = n;
+        specBandTop[b] = hi;
+        /* Наклон — по фактической частоте бинов полосы: ниже ~570 Гц полоса
+           упирается в минимум один бин, и её частота выше номинальной. */
+        var fc = (prev + 0.5 * (hi - prev)) * sr / fftSize;
+        specBandTilt[b] = SPEC_TILT * Math.log2(fc / SPEC_FREQ_MAX) / dbSpan;
+        prev = hi;
+      }
+      specBandN = n;
+    }
+
+    var atk = Math.min(1, dt * 22);
+    var rel = Math.min(1, dt * 6);
+    var sum = 0;
+    for (var b = 0; b < NB; b++) {
+      var lo = b === 0 ? 0 : specBandTop[b - 1];
+      var hi = specBandTop[b];
+      var acc = 0, cnt = 0;
+      for (var k = lo; k < hi; k++) { acc += specBinBuf[k]; cnt++; }
+      var v = (cnt ? acc / cnt : 0) / 255;
+      v += specBandTilt[b];                         // наклон: низ опускаем, верх на месте
+      if (v < 0) v = 0;
+      v = Math.pow(v, 0.85) * 1.15;                 // тихие полосы читаются, форма честная
+      if (v > 1.15) v = 1.15;
+
+      var prevVal = Engine.bands[b];
+      Engine.bands[b] = v > prevVal ? prevVal + (v - prevVal) * atk : prevVal + (v - prevVal) * rel;
+      var p = Engine.peaks[b] - dt * 0.55;
+      Engine.peaks[b] = Engine.bands[b] > p ? Engine.bands[b] : (p < 0 ? 0 : p);
+      sum += Engine.bands[b];
+    }
+
+    Engine.level = sum / NB;
+    Engine.low = (Engine.bands[1] + Engine.bands[2] + Engine.bands[3]) / 3;
+  }
+
   function updateEngine(now, dt) {
     var st = readPlayerState(now);
     Engine.playing = st.playing;
@@ -121,6 +192,22 @@
     if (!playerVisible && !st.playing) {
       Engine.level = 0;
       return;
+    }
+
+    /* РЕАЛЬНЫЙ СПЕКТР: трек играет и активная дорожка подключена к звуковому
+       тракту (js/player-audio.js → attachAudioGraph) — берём фактические
+       частоты из AnalyserNode. Пока этого нет (пауза, до первого клика) —
+       ниже симуляция держит дежурный фон. */
+    if (st.playing) {
+      try {
+        var it = trackAudioMap[activeTrackId];
+        var bel = st.source === 'before' ? it.audioA : it.audioB;
+        var an = bel && audioAnalyserMap.get(bel);
+        if (an && typeof an.getByteFrequencyData === 'function') {
+          updateSpectrumBands(an, dt);
+          return;
+        }
+      } catch (e) {}
     }
 
     var t = st.time;
@@ -138,7 +225,9 @@
 
     for (var i = 0; i < NB; i++) {
       var f = i / (NB - 1);
-      var v = Math.pow(1 - f, 1.3) * 0.55 + 0.1;
+      /* Дежурный фон держит тот же наклон, что и реальный спектр: при
+         SPEC_TILT = 3 показатель гаснет и картинка в паузе тоже ровная. */
+      var v = Math.pow(1 - f, 1.3 * (1 - SPEC_TILT / 3)) * 0.55 + 0.1;
 
       v += kick * Math.exp(-f * 13) * 1.25;
       v += snare * Math.exp(-Math.pow((f - 0.34) * 4.2, 2)) * 0.55;
@@ -979,23 +1068,11 @@
     var after = Engine.source !== 'before';
     var isPlaying = Engine.playing;
 
-    /* Сетка студийного дисплея (ненавязчивая, в тон интерфейса) */
-    if (!LITE) {
-      ctx.strokeStyle = 'rgba(245,158,11,0.03)';
-      ctx.lineWidth = 1;
-      var step = 80;
-      var off = (t * 6) % step;
-      ctx.beginPath();
-      for (var x = -off; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
-      for (var y = 0; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
-      ctx.stroke();
-    }
-
     /* Осциллограмма волны по нижней части секции */
-    var baseLine = h * 0.74;
+    var baseLine = h * 0.71;
     var waveLayers = [
-      { a: isPlaying ? 0.16 : 0.07, amp: 1.0, sp: 1.0, wd: 1.5 },
-      { a: isPlaying ? 0.08 : 0.04, amp: 1.3, sp: -0.6, wd: 1.0 }
+      { a: isPlaying ? 0.25 : 0.13, amp: 1.0, sp: 1.0, wd: 1.5 },
+      { a: isPlaying ? 0.12 : 0.07, amp: 1.3, sp: -0.6, wd: 1.0 }
     ];
     var waveStep = LITE ? 16 : 8;
 
@@ -1026,9 +1103,9 @@
     /* Оптимизация: создаём один общий градиент на весь кадр, а не 80 градиентов в цикле */
     var g = ctx.createLinearGradient(0, h, 0, h - maxBarH);
     if (after) {
-      g.addColorStop(0, isPlaying ? 'rgba(245,158,11,0.28)' : 'rgba(245,158,11,0.09)');
-      g.addColorStop(0.6, isPlaying ? 'rgba(251,191,36,0.18)' : 'rgba(251,191,36,0.05)');
-      g.addColorStop(1, isPlaying ? 'rgba(255,231,178,0.22)' : 'rgba(255,231,178,0.07)');
+      g.addColorStop(0, isPlaying ? 'rgba(245,158,11,0.33)' : 'rgba(245,158,11,0.11)');
+      g.addColorStop(0.6, isPlaying ? 'rgba(251,191,36,0.22)' : 'rgba(251,191,36,0.07)');
+      g.addColorStop(1, isPlaying ? 'rgba(255,231,178,0.26)' : 'rgba(255,231,178,0.09)');
     } else {
       g.addColorStop(0, isPlaying ? 'rgba(148,163,184,0.16)' : 'rgba(148,163,184,0.05)');
       g.addColorStop(1, isPlaying ? 'rgba(203,213,225,0.10)' : 'rgba(203,213,225,0.03)');
@@ -1036,7 +1113,7 @@
     ctx.fillStyle = g;
 
     var peakColor = after
-      ? (isPlaying ? 'rgba(255,236,190,0.45)' : 'rgba(255,236,190,0.18)')
+      ? (isPlaying ? 'rgba(255,236,190,0.52)' : 'rgba(255,236,190,0.22)')
       : (isPlaying ? 'rgba(226,232,240,0.25)' : 'rgba(226,232,240,0.10)');
 
     for (var i = 0; i < barCount; i++) {
@@ -1968,6 +2045,10 @@
       card.classList.remove('nr-current', 'nr-live');
     });
 
+    /* Пульт закрыли крестиком — подсветки нет: трек остаётся выбранным, но
+       карточка выглядит обычной (js/player-ui.js → isStickyPlayerOpen). */
+    if (typeof isStickyPlayerOpen !== 'function' || !isStickyPlayerOpen()) return;
+
     var id = null;
     try { id = typeof activeTrackId !== 'undefined' ? activeTrackId : null; } catch (e) {}
     if (!id) return;
@@ -2254,7 +2335,7 @@
       d: Math.random() * h,              /* позиция по Y, px ОТ НИЗА слоя */
       sp: 8 + d * 14,                    /* скорость подъёма, px/с */
       glow: 5 + (1 - d) * 7,             /* радиус ореола, px (дальние — размытее) */
-      alpha: 0.05 + d * 0.11,            /* яркость (дальние — тусклее) */
+      alpha: 0.08 + d * 0.16,            /* яркость (дальние — тусклее) */
       swayAmp: 4 + d * 8,                /* размах бокового покачивания, px */
       swaySpd: 0.15 + Math.random() * 0.25,
       phase: Math.random() * DUST_TAU,

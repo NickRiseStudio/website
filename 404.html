@@ -21,6 +21,7 @@
     /* Минимум собственного CSS: страница не зависит от анимационного слоя */
     body { font-family: 'Plus Jakarta Sans', 'Manrope', system-ui, -apple-system, sans-serif; }
     .err-code { font-family: 'Space Grotesk', 'Plus Jakarta Sans', 'Manrope', sans-serif; }
+    .err-link-amber { color: #000000; }
     .err-link { transition: transform .25s ease, box-shadow .25s ease, background-color .25s ease; }
     .err-link:hover { transform: translateY(-2px); }
   </style>
@@ -38,7 +39,7 @@
     <p class="text-lg text-slate-300 mb-10">Page not found or moved.</p>
 
     <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-      <a href="https://nickrisestudio.github.io/website/" class="err-link w-full sm:w-auto inline-flex items-center justify-center px-7 h-12 rounded-lg bg-amber-500 text-black font-semibold hover:bg-amber-400">
+      <a href="https://nickrisestudio.github.io/website/" class="err-link w-full sm:w-auto inline-flex items-center justify-center px-7 h-12 rounded-lg bg-amber-500 err-link-amber font-semibold hover:bg-amber-400">
         Back to Home
       </a>
       <a href="https://t.me/Nick_Rise" target="_blank" rel="noopener" class="err-link w-full sm:w-auto inline-flex items-center justify-center px-7 h-12 rounded-lg border border-slate-600 text-slate-200 hover:bg-slate-800">

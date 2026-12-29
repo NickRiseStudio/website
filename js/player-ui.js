@@ -42,19 +42,15 @@ function getEnabledTracks() {
 function updateTrackLangButtonsUI(lang = activeTrackLang) {
   const ruBtn = document.getElementById('trackLangRuBtn');
   const enBtn = document.getElementById('trackLangEnBtn');
+  const box = document.getElementById('trackLangSwitcher');
   const baseClasses = 'track-lang-btn py-2 px-4 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap flex-shrink-0';
-  // Активная кнопка — плоская нейтральная плашка, БЕЗ янтаря: фон, текст, рамку
-  // активного состояния задаёт css/style/16-track-lang.css →
-  // .track-lang-btn.is-active. Здесь только ширина рамки (border): у неактивной
-  // её дают утилиты (border border-gray-800/80), и без border активная кнопка
-  // при переключении «прыгала» бы на 2px.
-  const activeClasses = `${baseClasses} is-active border`;
-  const inactiveClasses = `${baseClasses} bg-[#090C12] border border-gray-800/80 text-gray-400 hover:text-white`;
-
-  // Точки-индикатора в кнопках больше нет — активный язык показывает только
-  // плашка (.track-lang-btn.is-active).
-  if (ruBtn) ruBtn.className = lang === 'ru' ? activeClasses : inactiveClasses;
-  if (enBtn) enBtn.className = lang === 'en' ? activeClasses : inactiveClasses;
+  // Выбранный язык показывает ползунок-плашка под кнопкой — как у переключателя
+  // BEFORE / AFTER (css/style/16-track-lang.css → .track-lang-pill). Его
+  // позицию задаёт data-lang на корпусе (тот же приём, что data-source у
+  // BEFORE / AFTER), а цвет подписи — селекторы по этому же атрибуту.
+  if (box) box.setAttribute('data-lang', lang);
+  if (ruBtn) ruBtn.className = baseClasses;
+  if (enBtn) enBtn.className = baseClasses;
 }
 
 // targetPage: 0 — первая страница языка (обычное переключение),
@@ -1102,6 +1098,15 @@ const PLAYER_CLOSING_SLIDE_MS = 950;  // пульт уезжает вниз це
 
 let playerClosingResetTimer = null;
 
+/* Пульт открыт (приехал и не закрыт крестиком)? По этому признаку карточки
+   примеров сведения решают, выделять ли выбранный трек: закрыли пульт —
+   выделение уходит, хотя сам трек остаётся выбранным (клик по нему вернёт
+   пульт, см. toggleTrack). */
+function isStickyPlayerOpen() {
+  const bar = document.getElementById('stickyPlayerBar');
+  return !!(bar && bar.classList.contains('active'));
+}
+
 function showStickyPlayer() {
   const playerBar = document.getElementById('stickyPlayerBar');
   if (playerBar) {
@@ -1146,10 +1151,21 @@ function showStickyPlayer() {
    ровно как приезжал, и за то же время (PLAYER_CLOSING_SLIDE_MS ≈ возврат
    отступа body — css/style, body.has-sticky-player). Раздельных фаз нет.
    Звук останавливаем сразу, но трек остаётся выбранным: повторный клик по
-   нему (или по кнопке Play) возвращает пульт на место — showStickyPlayer(). */
+   нему (или по кнопке Play) возвращает пульт на место — showStickyPlayer().
+   Выделение в списке примеров при этом уходит: его держит только открытый
+   пульт (isStickyPlayerOpen). */
 function closeStickyPlayer() {
   const playerBar = document.getElementById('stickyPlayerBar');
   if (!playerBar || playerBar.classList.contains('nr-closing')) return;
+
+  // Класс закрытия задаёт кривую ухода, а сам уход начинается со снятия
+  // active: его !important-transform держал пульт поднятым, без него панель
+  // уезжает в своё нижнее положение — вместе с начинкой (см.
+  // #stickyPlayerBar.nr-closing). Снимаем ДО перерисовки карточек: по active
+  // они и понимают, что выделение трека пора убрать (isStickyPlayerOpen).
+  playerBar.classList.add('nr-closing');
+  playerBar.classList.remove('active');
+  document.body.classList.remove('has-sticky-player');
 
   // Гасим пару всегда, когда трек выбран: звук мог стоять на паузе «гейта
   // буфера» (wantPlay включён) — тогда после закрытия он снова заиграл бы.
@@ -1158,17 +1174,9 @@ function closeStickyPlayer() {
     // Остановили — фон снова качает все треки (см. warmReleaseHold).
     warmReleaseHold();
   }
-  // Карточка выбранного трека и кнопки пульта перерисовываются на «паузу».
+  // Кнопки пульта перерисовываются на «паузу», карточки — без выделения.
   updateMasterDeckUI();
   renderTrackList(false);
-
-  // Класс закрытия задаёт кривую ухода, а сам уход начинается со снятия
-  // active: его !important-transform держал пульт поднятым, без него панель
-  // уезжает в своё нижнее положение — вместе с начинкой (см.
-  // #stickyPlayerBar.nr-closing).
-  playerBar.classList.add('nr-closing');
-  playerBar.classList.remove('active');
-  document.body.classList.remove('has-sticky-player');
 
   // Подсказка о кнопке BEFORE / AFTER уезжает вместе с пультом: иначе её
   // затемнение осталось бы висеть над закрытым пультом.
@@ -1725,9 +1733,9 @@ function updateMasterDeckUI() {
   });
   playBtns.forEach(el => {
     if (isPlaying) {
-      el.className = 'deck-play-btn w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-amber-400 text-slate-950 font-black rounded-full transition-all shadow-xl shadow-amber-500/30 scale-105 flex-shrink-0 cursor-pointer';
+      el.className = 'deck-play-btn w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-amber-400 nr-amber-ink font-black rounded-full transition-all shadow-xl shadow-amber-500/30 scale-105 flex-shrink-0 cursor-pointer';
     } else {
-      el.className = 'deck-play-btn w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-full transition-all shadow-md shadow-amber-500/20 active:scale-95 flex-shrink-0 cursor-pointer';
+      el.className = 'deck-play-btn w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-amber-500 hover:bg-amber-400 nr-amber-ink font-black rounded-full transition-all shadow-md shadow-amber-500/20 active:scale-95 flex-shrink-0 cursor-pointer';
     }
   });
 
@@ -1854,7 +1862,9 @@ function predecodeTrackCovers(lang, page) {
 // isVerticalView=true — вертикальная карточка, как на телефоне: так выглядят и
 // карточки компьютера (см. isVerticalTrackCardView).
 function createTrackCard(track, { isVerticalView, currentDevice, withId = true, eagerImages = false }) {
-  const isSelected = activeTrackId === track.id;
+  // Выделение — только при открытом пульте: закрыли крестиком, и карточка
+  // снова обычная (см. isStickyPlayerOpen).
+  const isSelected = activeTrackId === track.id && isStickyPlayerOpen();
   const isPlaying = isSelected && isAudioPlaying(track.id);
   const genreText = resolveI18nValue(track.genreLabel, currentLang, currentDevice);
   const trackTitle = resolveDeviceText(track.title, currentDevice);
@@ -1872,19 +1882,19 @@ function createTrackCard(track, { isVerticalView, currentDevice, withId = true, 
   // Подпись вида: структура карточки у видов разная, и renderTrackList по этой
   // подписи понимает, можно ли переиспользовать готовый DOM (см. canReuseDOM).
   itemCard.setAttribute('data-view', isVerticalView ? 'vertical' : 'row');
-  // Выбранный трек: фон — класс nr-track-selected (css/anim/06-tracks.css: утилиты
-  // bg-[#1A1F2B] в собранном tailwind.css нет), рамка карточки — сплошной янтарь
-  // (border-amber-500), той же яркости, что была у рамки обложки; сама обложка
-  // больше не подсвечивается.
+  // Выбранный трек: класс nr-track-selected, вид — тонкая янтарная рамка
+  // (css/anim/06-tracks.css → .nr-track-selected: утилиту border-amber-500
+  // перебивает селектор с id). Свечения и янтарной тонировки фона нет; сама
+  // обложка не подсвечивается.
   itemCard.className = (isVerticalView
     ? `p-3 rounded-2xl border transition-all duration-300 cursor-pointer flex flex-col gap-3 group ${
         isSelected
-          ? 'nr-track-selected border-amber-500 shadow-lg shadow-amber-500/10'
+          ? 'nr-track-selected border-amber-500'
           : 'bg-[#0B0E15] border-gray-800/80 hover:bg-[#0F131E]'
       }`
     : `p-4 rounded-2xl border transition-all duration-300 cursor-pointer flex items-center justify-between gap-3.5 group ${
         isSelected
-          ? 'nr-track-selected border-amber-500 shadow-lg shadow-amber-500/10'
+          ? 'nr-track-selected border-amber-500'
           : 'bg-[#0B0E15] border-gray-800/80 hover:bg-[#0F131E]'
       }`
   );
@@ -1933,8 +1943,8 @@ function createTrackCard(track, { isVerticalView, currentDevice, withId = true, 
   const genreSpan = document.createElement('span');
   genreSpan.className = (isVerticalView
     // Жанр по центру и чуть крупнее, чтобы проще было заметить жанр трека.
-    ? `track-genre-badge self-center text-[11px] font-bold px-3 py-1 rounded-full transition-colors duration-300 ${isSelected ? 'bg-amber-500 text-slate-950 font-black' : 'bg-gray-800 text-amber-400'}`
-    : `track-genre-badge text-xs font-extrabold px-3.5 py-1.5 rounded-full transition-colors duration-300 ${isSelected ? 'bg-amber-500 text-slate-950 font-black' : 'bg-gray-800 text-amber-400'}`
+    ? `track-genre-badge self-center text-[11px] font-bold px-3 py-1 rounded-full transition-colors duration-300 ${isSelected ? 'bg-amber-500 nr-amber-ink font-black' : 'bg-gray-800 text-amber-400'}`
+    : `track-genre-badge text-xs font-extrabold px-3.5 py-1.5 rounded-full transition-colors duration-300 ${isSelected ? 'bg-amber-500 nr-amber-ink font-black' : 'bg-gray-800 text-amber-400'}`
   );
   genreSpan.textContent = genreText;
 
@@ -1971,8 +1981,8 @@ function createTrackCard(track, { isVerticalView, currentDevice, withId = true, 
     if (withId) bindTapControl(playBtn, () => toggleTrack(track.id));
     playBtn.className = `track-play-btn p-2.5 sm:p-3 rounded-xl transition-all cursor-pointer ${
       isSelected
-        ? 'bg-amber-500 text-slate-950 font-black shadow-md'
-        : 'bg-gray-900 text-gray-300 hover:bg-amber-500 hover:text-slate-950'
+        ? 'bg-amber-500 nr-amber-ink font-black shadow-md'
+        : 'bg-gray-900 text-gray-300 hover:bg-amber-500 nr-amber-ink-hover'
     }`;
     playBtn.innerHTML = `<svg class="track-play-svg w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="${isPlaying ? 'M6 19h4V5H6v14zm8-14v14h4V5h-4z' : 'M8 5v14l11-7z'}"/></svg>`;
 
@@ -2046,7 +2056,8 @@ function renderTrackList(animate = false) {
 
   if (canReuseDOM) {
     visibleTracks.forEach(track => {
-      const isSelected = activeTrackId === track.id;
+      // Выделение — только при открытом пульте (см. isStickyPlayerOpen).
+      const isSelected = activeTrackId === track.id && isStickyPlayerOpen();
       const isPlaying = isSelected && isAudioPlaying(track.id);
       const genreText = resolveI18nValue(track.genreLabel, currentLang, currentDevice);
       const trackTitle = resolveDeviceText(track.title, currentDevice);
@@ -2058,12 +2069,12 @@ function renderTrackList(animate = false) {
       itemCard.className = (isVerticalView
         ? `p-3 rounded-2xl border transition-all duration-300 cursor-pointer flex flex-col gap-3 group ${
             isSelected 
-              ? 'nr-track-selected border-amber-500 shadow-lg shadow-amber-500/10' 
+              ? 'nr-track-selected border-amber-500' 
               : 'bg-[#0B0E15] border-gray-800/80 hover:bg-[#0F131E]'
           }`
         : `p-4 rounded-2xl border transition-all duration-300 cursor-pointer flex items-center justify-between gap-3.5 group ${
             isSelected 
-              ? 'nr-track-selected border-amber-500 shadow-lg shadow-amber-500/10' 
+              ? 'nr-track-selected border-amber-500' 
               : 'bg-[#0B0E15] border-gray-800/80 hover:bg-[#0F131E]'
           }`
       );
@@ -2092,8 +2103,8 @@ function renderTrackList(animate = false) {
         genreBadge.textContent = genreText;
         genreBadge.className = (isVerticalView
           // Жанр по центру и чуть крупнее, чтобы проще было заметить жанр трека.
-          ? `track-genre-badge self-center text-[11px] font-bold px-3 py-1 rounded-full transition-colors duration-300 ${isSelected ? 'bg-amber-500 text-slate-950 font-black' : 'bg-gray-800 text-amber-400'}`
-          : `track-genre-badge text-xs font-extrabold px-3.5 py-1.5 rounded-full transition-colors duration-300 ${isSelected ? 'bg-amber-500 text-slate-950 font-black' : 'bg-gray-800 text-amber-400'}`
+          ? `track-genre-badge self-center text-[11px] font-bold px-3 py-1 rounded-full transition-colors duration-300 ${isSelected ? 'bg-amber-500 nr-amber-ink font-black' : 'bg-gray-800 text-amber-400'}`
+          : `track-genre-badge text-xs font-extrabold px-3.5 py-1.5 rounded-full transition-colors duration-300 ${isSelected ? 'bg-amber-500 nr-amber-ink font-black' : 'bg-gray-800 text-amber-400'}`
         );
       }
 
@@ -2109,8 +2120,8 @@ function renderTrackList(animate = false) {
             } active:scale-95`
           : `track-play-btn p-2.5 sm:p-3 rounded-xl transition-all cursor-pointer ${
               isSelected 
-                ? 'bg-amber-500 text-slate-950 font-black shadow-md' 
-                : 'bg-gray-900 text-gray-300 hover:bg-amber-500 hover:text-slate-950'
+                ? 'bg-amber-500 nr-amber-ink font-black shadow-md' 
+                : 'bg-gray-900 text-gray-300 hover:bg-amber-500 nr-amber-ink-hover'
             }`
         );
       }

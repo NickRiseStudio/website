@@ -1,10 +1,11 @@
 /* ═══════════════════════════════════════════════════════════════════════
    css/style/10-player-bar.css — НИЖНИЙ ПУЛЬТ: КРЕСТИК, «НАВЕРХ», ПОЛОСА ПЕРЕМОТКИ
    Что: корпус пульта, отступ body под ним, полоса перемотки и её головка,
-        кнопка закрытия, кнопка «наверх».
+        кнопка закрытия, кнопка «наверх», кнопки пульта (стекло областей,
+        размер иконок ‹ › и Play) и блок громкости.
    Разметку создаёт: js/player-ui.js → initPlayer, showStickyPlayer, closeStickyPlayer.
    Подключён: index.html, после 09-modals.css, до 11-utilities.css.
-   Группы блоков в файле: 1 (общие), 2 (планшет и шире), 3 (компьютер), 5 (планшет).
+   Группы блоков в файле: 1 (общие), 2 (планшет и шире), 3 (компьютер), 5 (планшет), 8 (ввод).
    ═══════════════════════════════════════════════════════════════════════ */
 
 /* ── ПОРЯДОК БЛОКОВ В ФАЙЛЕ (одинаков во всех css/style и css/anim) ──
@@ -31,7 +32,7 @@
    всю высоту ряда кнопок: по ней легко попадать пальцем. Размер креста один на
    всех экранах — 20px. Фона и рамки нет, сам белый крест и есть кнопка. Лежит
    поверх пульта (z-index 2 против 1 у рядов), но начинается ровно под полосой
-   перемотки (9px = 6px полосы + 1px рамки + зазор на рост до 8px при наведении),
+   перемотки (9px = 6px полосы + зазор на рост до 8px при наведении),
    чтобы полосу можно было докрутить до правого края. Крест встаёт вровень с
    кнопкой Play: дорожка занимает ровно ряд от полосы до его нижней кромки. */
 .deck-close-btn {
@@ -83,6 +84,48 @@
    добивает сетка .nr-deck-row (группы 3 и 5 ниже). */
 .deck-close-notch {
   padding-right: 40px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   КНОПКИ ПУЛЬТА: СТЕКЛО ОБЛАСТЕЙ, РАЗМЕР И ЦЕНТР ИКОНОК
+   Стрелки ‹ ›, кнопка Play и блок громкости. Области стрелок и громкости —
+   то же стекло, что у самого пульта (css/style/09-modals.css), только с более
+   плотной тёмной подложкой: сквозь кнопку видно размытый контент страницы, а
+   rgba(0, 0, 0, 0.35) отделяет её от полотна пульта. Утилиты Tailwind
+   лежат в @layer utilities, а css/style/* — вне слоёв, поэтому bg-[#090B0E] /
+   bg-[#06070B] и p-2 / p-2.5 перебиваются без !important; по той же причине
+   hover:bg-amber-500 из разметки здесь не сработает — янтарная заливка
+   стрелок при наведении задана в группе 8 ниже. Переключатель
+   BEFORE / AFTER — css/style/13-switchers.css.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.deck-nav-btn {
+  background-color: rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  /* Иконка выросла с 14 до 18px — паддинг уменьшен на те же 2px с каждой
+     стороны, поэтому область кнопки осталась прежней: 30px. */
+  padding: 6px;
+}
+
+.deck-nav-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Кнопка Play: круг 40px (телефон) / 44px (от 640px) не меняется — растёт
+   только иконка. Центр иконки совпадает с центром круга: у треугольника
+   центр масс на 12 (путь M8 …, сдвиг ml-0.5 из разметки убран), пауза
+   симметрична сама по себе. */
+.deck-play-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Блок громкости (только компьютер) — то же стекло, что у стрелок. */
+.deck-volume-box {
+  background-color: rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
 /* Уход целиком, одним движением: класс задаёт только кривую и длительность —
@@ -192,8 +235,18 @@ body:has(#stickyPlayerBar.active) #scrollToTopBtn {
   height: 6px;
   touch-action: none;
   cursor: pointer;
+  /* Своя плашка не нужна: пульт — стекло (css/style/09-modals.css), полоса
+     перемотки лежит прямо на нём. Перебивает bg-[#0A0D16] из разметки:
+     правило класса идёт после tailwind.css и той же специфичности. */
+  background-color: transparent;
   -webkit-tap-highlight-color: transparent;
-  transition: height 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease;
+  /* margin-top работает в паре с height (группа 8): полоса растёт до 8px вверх за
+     счёт отрицательного margin-top, поэтому высота пульта не меняется — иначе
+     пульт подрастал на 2px и на наведении дёргались крестик и плашка жанра.
+     Кривая и время у height и margin-top одинаковые — сумма всё время 6px. */
+  transition: height 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              margin-top 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.18s ease;
 }
 
 /* Invisible generous hit target around the slim bar */
@@ -207,14 +260,10 @@ body:has(#stickyPlayerBar.active) #scrollToTopBtn {
   z-index: 10;
 }
 
-/* Synchronized growth on hover and active scrub */
-.deck-seek-hitarea:hover,
-.deck-seek-hitarea:active {
-  height: 8px;
-  background-color: #0E121E;
-}
-
-.deck-seek-hitarea:hover #deckProgressBar,
+/* Пока полосу тянут, на всех устройствах светятся только янтарные элементы:
+   полоса прогресса ярче, головка крупнее (см. ниже). Серая подложка и рост
+   полосы до 8px — только у мыши, группа 8: на касании серая полоска не
+   появляется вовсе. */
 .deck-seek-hitarea:active #deckProgressBar {
   filter: brightness(1.2);
   box-shadow: 0 0 12px rgba(245, 158, 11, 0.8);
@@ -262,7 +311,6 @@ body:has(#stickyPlayerBar.active) #scrollToTopBtn {
   transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
-.deck-seek-hitarea:hover .deck-scrubber-knob,
 .deck-seek-hitarea:active .deck-scrubber-knob {
   transform: scale(1.35);
   background-color: #FFFFFF;
@@ -284,6 +332,22 @@ body:has(#stickyPlayerBar.active) #scrollToTopBtn {
   body:has(#stickyPlayerBar.active) .scroll-to-top-btn,
   body:has(#stickyPlayerBar.active) #scrollToTopBtn {
     bottom: calc(var(--sticky-player-height, 96px) + 16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Пульт от 640px: стрелки крупнее (иконка 20px), паддинг на 2px меньше —
+     область кнопки осталась прежней (36px). Иконка Play — 24px в круге 44px. */
+  .deck-nav-btn {
+    padding: 8px;
+  }
+
+  .deck-nav-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .deck-play-icon {
+    width: 24px;
+    height: 24px;
   }
 }
 
@@ -317,5 +381,62 @@ body:has(#stickyPlayerBar.active) #scrollToTopBtn {
   .nr-deck-row {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
+  }
+}
+
+/* ═══ 8. ВВОД (hover / pointer) ══════════════════════════════════════════════ */
+
+/* Стрелки ‹ ›: янтарная заливка при наведении мышью. Утилита
+   hover:bg-amber-500 из разметки лежит в @layer utilities, а правила
+   css/style/* идут вне слоёв и перебивают её всегда — поэтому заливка задана
+   здесь. Цвет — тот же amber-500 (#F59E0B). На касании наведения нет: после
+   тапа на телефоне кнопка не остаётся янтарной. */
+@media (hover: hover) and (pointer: fine) {
+  .deck-nav-btn:hover {
+    background-color: #F59E0B;
+  }
+
+  /* Рост полосы до 8px и серая подложка — только у мыши: при наведении и
+     пока кнопка мыши нажата. На касании этого нет совсем — :hover там
+     «залипает» после перемотки, а серую полоску видеть не нужно.
+     margin-top: -2px съедает прибавку высоты (8 - 2 = 6px, как у полосы без
+     наведения): пульт не подрастает, крестик и жанр трека стоят на месте. */
+  .deck-seek-hitarea:hover,
+  .deck-seek-hitarea:active {
+    height: 8px;
+    margin-top: -2px;
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .deck-seek-hitarea:hover #deckProgressBar {
+    filter: brightness(1.2);
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.8);
+  }
+
+  .deck-seek-hitarea:hover .deck-scrubber-knob {
+    transform: scale(1.35);
+    background-color: #FFFFFF;
+    border-color: #FBBF24;
+    box-shadow: 0 0 16px rgba(245, 158, 11, 1), 0 0 5px rgba(255, 255, 255, 0.9);
+  }
+}
+
+/* Касание: невидимая зона перемотки больше — вверх и вниз, сама полоса
+   визуально та же. ::before поднят на 28px (за верхнюю кромку пульта, в
+   контент страницы) и опущен на 10px — это ровно верхний отступ ряда кнопок
+   (py-2.5 = 10px), кнопки не задеваются. Ряд кнопок и полоса — соседи с
+   одинаковым z-index 1 (css/anim/07-player.css → .sticky-player-bar > div),
+   ряд позже в разметке и перехватывал бы нижние 10px, поэтому полоса поднята
+   на z-index 2 — селектор по id, иначе правило «> div» сильнее. Крестик тоже
+   z-index 2, но он позже в разметке и остаётся сверху; «наверх» (92) и
+   соцкнопки (93) выше пульта. */
+@media (hover: none) {
+  #deckSeekHitArea {
+    z-index: 2;
+  }
+
+  .deck-seek-hitarea::before {
+    top: -28px;
+    bottom: -10px;
   }
 }

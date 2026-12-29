@@ -73,8 +73,8 @@
    Панели соседних страниц перечислены в том же селекторе: во время свайпа в
    них лежат копии тех же карточек, и без этого «приезжающая» страница была бы
    без тени — то есть отличалась от текущей.
-   Тень выбранного трека ведёт анимация nrCurrentGlow (ниже) — она задаёт
-   box-shadow целиком и в тёмную часть тоже добавлена. */
+   Выбранный трек отличается только рамкой (ниже): ни свечения, ни
+   янтарной тонировки фона у него нет. */
 #trackListContainer > div,
 .track-peek-panel > div {
   position: relative;
@@ -86,8 +86,8 @@
   background: transparent;
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  -webkit-backdrop-filter: blur(2px) saturate(140%);
-  backdrop-filter: blur(2px) saturate(140%);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 
 #trackListContainer > div::after {
@@ -118,13 +118,14 @@
   100% { background-position: -55% 0; opacity: 0; }
 }
 
-/* Фон выбранного трека — то же стекло, но с янтарной тонировкой (класс
-   nr-track-selected ставит js/player-ui.js → createTrackCard и
-   renderTrackList; янтарная рамка — border-amber-500 из разметки). Утилиты
-   bg-[#1A1F2B] в собранном tailwind.css нет, поэтому фон задаём здесь. */
+/* Выбранный трек (класс nr-track-selected ставит js/player-ui.js →
+   createTrackCard и renderTrackList): только тонкая янтарная рамка, фон —
+   то же стекло, что у остальных. Свечения нет: пульс nrCurrentGlow убран.
+   Утилиту border-amber-500 из разметки перебивает селектор с id (border-color
+   в группе 1 выше), поэтому цвет рамки задаём здесь. */
 #trackListContainer > div.nr-track-selected,
 .track-peek-panel > div.nr-track-selected {
-  background: rgba(245, 158, 11, 0.05);
+  border-color: var(--nr-amber);
 }
 
 /* Без размытия подложка плотнее — как у услуг и контактов (см. шапку блока
@@ -132,21 +133,10 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   #trackListContainer > div,
   .track-peek-panel > div { background-color: rgba(13, 17, 25, 0.94); }
-
-  #trackListContainer > div.nr-track-selected,
-  .track-peek-panel > div.nr-track-selected { background-color: rgba(34, 26, 14, 0.94); }
 }
 
 /* Активный трек */
 #trackListContainer > div.nr-live img { transform: none; }
-
-/* Пульсирующая рамка активного трека */
-#trackListContainer > div.nr-current { animation: nrCurrentGlow 3s ease-in-out infinite; }
-
-@keyframes nrCurrentGlow {
-  0%, 100% { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(245, 158, 11, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.16); }
-  50%      { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), 0 8px 30px rgba(245, 158, 11, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.16); }
-}
 
 /* Эквалайзер поверх обложки играющего трека */
 #trackListContainer > div.nr-live .absolute.inset-0 > .animate-ping { display: none; }
@@ -561,7 +551,7 @@
      (0,2,0) перебивает селектор с id, поэтому светлеет подложка «стекла»
      здесь. Меняется только цвет под градиентом — он и стоит в transition
      (background-color 0.35s), поэтому переход плавный. Выбранный трек не
-     трогаем — у него своя янтарная тонировка. */
+     трогаем — у него только янтарная рамка. */
   #trackListContainer > div:not(.nr-track-selected):hover {
     background-color: rgba(40, 50, 70, 0.22);
   }

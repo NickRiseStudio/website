@@ -340,7 +340,7 @@
              с ним за одно свойство. Ширину на планшете фиксирует
              css/style/11-utilities.css (148px) — блик считается от ширины
              кнопки и с ней совпадает. -->
-        <button onclick="openPriceCalc()" class="nr-calc-cta hidden sm:flex items-center justify-center w-[120px] sm:w-[136px] gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl transition-all active:scale-95 text-xs sm:text-sm whitespace-nowrap cursor-pointer">
+        <button onclick="openPriceCalc()" class="nr-calc-cta hidden sm:flex items-center justify-center w-[120px] sm:w-[136px] gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 bg-amber-500 hover:bg-amber-400 nr-amber-ink font-extrabold rounded-xl transition-all active:scale-95 text-xs sm:text-sm whitespace-nowrap cursor-pointer">
           <span data-i18n="nav.orderBtn">Заказать</span>
           <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
             <rect x="4" y="2.5" width="16" height="19" rx="2.5"></rect>
@@ -408,7 +408,7 @@
            CALC_MENU_CLOSE_MS). Второй closeMobileMenu() здесь закрывал бы
            шторку мгновенно, и главный экран мелькал бы сквозь ещё прозрачное
            затемнение. -->
-      <button onclick="openPriceCalc()" class="mobile-drawer-item mt-2 w-full flex items-center justify-center gap-2 px-5 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl transition-all shadow-lg shadow-amber-500/20 active:scale-95 text-base">
+      <button onclick="openPriceCalc()" class="mobile-drawer-item mt-2 w-full flex items-center justify-center gap-2 px-5 py-3 bg-amber-500 hover:bg-amber-400 nr-amber-ink font-extrabold rounded-xl transition-all shadow-lg shadow-amber-500/20 active:scale-95 text-base">
         <span data-i18n="nav.orderBtn">Заказать</span>
         <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
           <rect x="4" y="2.5" width="16" height="19" rx="2.5"></rect>
@@ -466,7 +466,7 @@
             </p>
 
             <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
-              <a href="#player" class="w-full sm:w-auto sm:min-w-[245px] px-8 py-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl transition-all shadow-xl shadow-amber-500/25 flex items-center justify-center gap-3 text-base active:scale-95 whitespace-nowrap">
+              <a href="#player" class="w-full sm:w-auto sm:min-w-[245px] px-8 py-4 bg-amber-500 hover:bg-amber-400 nr-amber-ink font-black rounded-xl transition-all shadow-xl shadow-amber-500/25 flex items-center justify-center gap-3 text-base active:scale-95 whitespace-nowrap">
                 <svg class="w-5 h-5 fill-current flex-shrink-0" viewBox="0 0 24 24">
                   <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
                 </svg>
@@ -540,19 +540,19 @@
 
         <!-- ВЫБОР ТРЕКА -->
         <div id="playerContentContainer" class="space-y-6">
-          <!-- Переключатель языка аудио (RU / EN).
-               Активная кнопка — плоская нейтральная плашка, без янтаря и без
-               градиента: ровный цвет, текст и рамку активного состояния задаёт
-               css/style/16-track-lang.css → .track-lang-btn.is-active (в разметке
-               только ширина рамки — border, чтобы кнопка не «прыгала» на 2px при
-               переключении). -->
+          <!-- Переключатель языка аудио (RU / EN) — как BEFORE / AFTER в пульте:
+               под выбранной кнопкой едет ползунок-плашка (.track-lang-pill,
+               css/style/16-track-lang.css), его позицию задаёт data-lang на
+               корпусе (js/player-ui.js → updateTrackLangButtonsUI). Рамка одна —
+               у корпуса; у самих кнопок ни рамок, ни подложки. -->
           <div class="flex items-center justify-center">
-            <div id="trackLangSwitcher" class="flex flex-row flex-nowrap items-center p-1 bg-[#090C12] border border-gray-800/80 rounded-2xl shadow-inner gap-1.5">
+            <div id="trackLangSwitcher" data-lang="en" class="flex flex-row flex-nowrap items-center p-1 bg-[#090C12] border border-gray-800/80 rounded-2xl shadow-inner">
+              <div class="track-lang-pill" aria-hidden="true"></div>
               <button
                 type="button"
                 id="trackLangEnBtn"
                 data-track-lang="en"
-                class="track-lang-btn is-active border py-2 px-4 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap flex-shrink-0"
+                class="track-lang-btn py-2 px-4 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap flex-shrink-0"
               >
                 <span data-i18n="player.langEnBtn">На английском</span>
               </button>
@@ -560,7 +560,7 @@
                 type="button"
                 id="trackLangRuBtn"
                 data-track-lang="ru"
-                class="track-lang-btn py-2 px-4 text-xs font-bold rounded-xl transition-all bg-[#090C12] border border-gray-800/80 text-gray-400 hover:text-white cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap flex-shrink-0"
+                class="track-lang-btn py-2 px-4 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap flex-shrink-0"
               >
                 <span data-i18n="player.langRuBtn">На русском</span>
               </button>
@@ -623,7 +623,7 @@
 
           <!-- CAROUSEL / LIST PAGINATION (скрывается автоматически, если страница одна) -->
           <div id="trackPagination" class="flex items-center justify-between gap-4 pt-4 border-t border-gray-800/80 max-w-xl mx-auto">
-            <button id="btnPrevPage" onclick="prevTrackPage()" class="flex items-center justify-center min-w-[92px] sm:min-w-[102px] gap-1.5 px-4 py-2 bg-[#14171F] hover:bg-amber-500 hover:text-slate-950 text-gray-300 font-bold text-xs rounded-xl border border-gray-800 transition-all shadow-md active:scale-95 disabled:opacity-30 disabled:pointer-events-none whitespace-nowrap">
+            <button id="btnPrevPage" onclick="prevTrackPage()" class="flex items-center justify-center min-w-[92px] sm:min-w-[102px] gap-1.5 px-4 py-2 bg-[#14171F] hover:bg-amber-500 nr-amber-ink-hover text-gray-300 font-bold text-xs rounded-xl border border-gray-800 transition-all shadow-md active:scale-95 disabled:opacity-30 disabled:pointer-events-none whitespace-nowrap">
               <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
               <span data-i18n="player.prevBtn">Назад</span>
             </button>
@@ -637,7 +637,7 @@
               </div>
             </div>
 
-            <button id="btnNextPage" onclick="nextTrackPage()" class="flex items-center justify-center min-w-[92px] sm:min-w-[102px] gap-2 px-4 py-2 bg-[#14171F] hover:bg-amber-500 hover:text-slate-950 text-gray-300 font-bold text-xs rounded-xl border border-gray-800 transition-all shadow-md active:scale-95 disabled:opacity-30 disabled:pointer-events-none whitespace-nowrap">
+            <button id="btnNextPage" onclick="nextTrackPage()" class="flex items-center justify-center min-w-[92px] sm:min-w-[102px] gap-2 px-4 py-2 bg-[#14171F] hover:bg-amber-500 nr-amber-ink-hover text-gray-300 font-bold text-xs rounded-xl border border-gray-800 transition-all shadow-md active:scale-95 disabled:opacity-30 disabled:pointer-events-none whitespace-nowrap">
               <span data-i18n="player.nextBtn">Вперед</span>
               <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
             </button>
@@ -663,7 +663,7 @@
           <button
             type="button"
             onclick="openPriceCalc()"
-            class="nr-calc-cta w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-9 py-3.5 sm:py-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl transition-all duration-200 shadow-lg shadow-amber-500/30 active:scale-95 text-sm sm:text-base cursor-pointer"
+            class="nr-calc-cta w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-9 py-3.5 sm:py-4 bg-amber-500 hover:bg-amber-400 nr-amber-ink font-black rounded-xl transition-all duration-200 shadow-lg shadow-amber-500/30 active:scale-95 text-sm sm:text-base cursor-pointer"
           >
             <span data-i18n="nav.orderBtn">Заказать</span>
             <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
@@ -721,7 +721,7 @@
         <div id="servicesCalcCta" class="flex justify-center mt-5 sm:mt-7">
           <button
             onclick="openPriceCalc()"
-            class="nr-calc-cta w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-9 py-3.5 sm:py-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl transition-all duration-200 shadow-lg shadow-amber-500/30 active:scale-95 text-sm sm:text-base cursor-pointer"
+            class="nr-calc-cta w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-9 py-3.5 sm:py-4 bg-amber-500 hover:bg-amber-400 nr-amber-ink font-black rounded-xl transition-all duration-200 shadow-lg shadow-amber-500/30 active:scale-95 text-sm sm:text-base cursor-pointer"
           >
             <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
               <rect x="4" y="2.5" width="16" height="19" rx="2.5"></rect>
@@ -746,20 +746,39 @@
         </div>
       </div>
 
-      <!-- Фон раздела: ОДНА композиция на всю секцию, без тайла — пузыри
-           диалогов и звёзды оценки. Слой декоративный (aria-hidden), клики
-           пропускает; вид и маску задаёт css/style/18-reviews.css →
-           «ФОН РАЗДЕЛА ОТЗЫВОВ».
-           viewBox 1600x760 + preserveAspectRatio="xMidYMid slice": рисунок
-           масштабируется по слою и обрезается краями, поэтому не
-           повторяется. Ширина слоя — max(ширина секции, 2490px)
+      <!-- Фон раздела: ОДНА композиция на всю секцию (x 0–1600, y 0–1000),
+           без тайла и без повтора — пузыри диалогов и звёзды оценки. Слой
+           декоративный (aria-hidden), клики пропускает; вид и маску задаёт
+           css/style/18-reviews.css → «ФОН РАЗДЕЛА ОТЗЫВОВ».
+
+           ПРИВЯЗКА К ВЕРХУ И МАСШТАБ ТОЛЬКО ПО ШИРИНЕ (как у FAQ,
+           index.html → .nr-faq-bg): preserveAspectRatio="xMidYMin slice"
+           держит полотно у верхней кромки секции, поэтому при раскрытии
+           отзыва (секция становится выше) фон стоит на месте, а снизу
+           открывается продолжение рисунка. slice берёт масштаб по БОЛЬШЕЙ
+           стороне: max(ширина/1600, высота/76000). Секция никогда не бывает
+           высотой в 76 тысяч единиц, поэтому второе слагаемое около нуля и
+           масштаб считает ТОЛЬКО ШИРИНА — высота секции на размер узора не
+           влияет.
+           min-y 130 — место композиции, которое стояло сверху при прежнем
+           центрировании (xMidYMid садил на середину секции центр полотна:
+           в свёрнутом виде высота секции отзывов на ПК ~769–778px, это
+           494–500 юнитов при ширине слоя 2490px) — «та же картинка сверху».
+           Число подобрано на глаз; его можно подвинуть, чтобы подогнать
+           верхний ряд.
+
+           Ширина слоя — max(ширина секции, 2490px)
            (css/style/18-reviews.css), поэтому на телефоне и планшете узор
            того же размера, что на ПК с окном ~2490px, и просто обрезается
-           экраном. Центральная полоса viewBox (x 604–995) занята тремя
-           облачками и звёздами — она и попадает в кадр на телефоне. Облачка
-           слегка наклонены (rotate вокруг своего центра), чтобы рисунок не
-           читался ровной сеткой. Звезда — общий контур #nrReviewsStar. -->
-      <svg class="nr-reviews-bg" viewBox="0 0 1600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+           экраном. Центральная полоса (x 604–995) занята тремя облачками и
+           звёздами — она и попадает в кадр на телефоне. Облачка слегка
+           наклонены (rotate вокруг своего центра), чтобы рисунок не читался
+           ровной сеткой. Звезда — общий контур #nrReviewsStar.
+
+           ПРОДОЛЖЕНИЕ РИСУНКА ВНИЗ (y 690–1000) — элементы в конце файла:
+           в свёрнутом виде секция обрезает слой на ~627 юнитах и их не
+           видно, они открываются, когда раздел растёт от раскрытого отзыва. -->
+      <svg class="nr-reviews-bg" viewBox="0 130 1600 76000" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
         <defs>
           <path id="nrReviewsStar" d="M0 -10 L2.47 -3.4 L9.51 -3.09 L3.99 1.3 L5.88 8.09 L0 4.2 L-5.88 8.09 L-3.99 1.3 L-9.51 -3.09 L-2.47 -3.4 Z"/>
         </defs>
@@ -895,6 +914,101 @@
         <use href="#nrReviewsStar" transform="translate(340 596) scale(0.75)" fill="#F59E0B" fill-opacity="0.26"/>
         <use href="#nrReviewsStar" transform="translate(206 404) scale(0.85)" fill="#F59E0B" fill-opacity="0.28"/>
         <use href="#nrReviewsStar" transform="translate(384 546) scale(0.6)" fill="#F59E0B" fill-opacity="0.24"/>
+
+        <!-- ПРОДОЛЖЕНИЕ УЗОРА ВНИЗ (y 690–1000): в свёрнутом виде секция
+             обрезает слой на ~627 юнитах и этих элементов не видно — они
+             открываются, когда раздел растёт от раскрытого отзыва. Тот же
+             стиль: облачка 1.5px #FFFFFF 0.14 с полосками 0.1, звёзды #F59E0B
+             по 0.24–0.30, наклоны облачков вокруг их центра. -->
+
+        <!-- Облачко 150x70, слева, наклон -5°, хвостик влево -->
+        <g transform="translate(120 690) rotate(-5 75 35)">
+          <g fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5" stroke-linejoin="round">
+            <rect width="150" height="70" rx="16"/>
+            <path d="M28 70 L28 92 L54 70"/>
+          </g>
+          <g fill="#FFFFFF" fill-opacity="0.1">
+            <rect x="24" y="22" width="102" height="5" rx="2.5"/>
+            <rect x="24" y="40" width="70" height="5" rx="2.5"/>
+          </g>
+        </g>
+
+        <!-- Облачко 132x62, центр-право, наклон +4°, хвостик вправо -->
+        <g transform="translate(880 700) rotate(4 66 31)">
+          <g fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5" stroke-linejoin="round">
+            <rect width="132" height="62" rx="15"/>
+            <path d="M108 62 L108 82 L86 62"/>
+          </g>
+          <g fill="#FFFFFF" fill-opacity="0.1">
+            <rect x="22" y="20" width="86" height="5" rx="2.5"/>
+            <rect x="22" y="36" width="58" height="5" rx="2.5"/>
+          </g>
+        </g>
+
+        <!-- Облачко 118x56, справа, наклон -6°, хвостик вправо -->
+        <g transform="translate(1380 700) rotate(-6 59 28)">
+          <g fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5" stroke-linejoin="round">
+            <rect width="118" height="56" rx="14"/>
+            <path d="M98 56 L98 76 L78 56"/>
+          </g>
+          <g fill="#FFFFFF" fill-opacity="0.1">
+            <rect x="20" y="19" width="80" height="5" rx="2.5"/>
+            <rect x="20" y="34" width="52" height="5" rx="2.5"/>
+          </g>
+        </g>
+
+        <!-- Облачко 160x74, центр-лево, наклон +5°, хвостик влево -->
+        <g transform="translate(520 856) rotate(5 80 37)">
+          <g fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5" stroke-linejoin="round">
+            <rect width="160" height="74" rx="17"/>
+            <path d="M30 74 L30 96 L58 74"/>
+          </g>
+          <g fill="#FFFFFF" fill-opacity="0.1">
+            <rect x="24" y="24" width="110" height="5" rx="2.5"/>
+            <rect x="24" y="42" width="76" height="5" rx="2.5"/>
+          </g>
+        </g>
+
+        <!-- Облачко 140x66, центр-право, наклон -4°, хвостик влево -->
+        <g transform="translate(1128 884) rotate(-4 70 33)">
+          <g fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5" stroke-linejoin="round">
+            <rect width="140" height="66" rx="16"/>
+            <path d="M26 66 L26 88 L52 66"/>
+          </g>
+          <g fill="#FFFFFF" fill-opacity="0.1">
+            <rect x="22" y="21" width="92" height="5" rx="2.5"/>
+            <rect x="22" y="38" width="62" height="5" rx="2.5"/>
+          </g>
+        </g>
+
+        <!-- Облачко 130x60, слева-низ, наклон +4°, хвостик вправо -->
+        <g transform="translate(224 946) rotate(4 65 30)">
+          <g fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5" stroke-linejoin="round">
+            <rect width="130" height="60" rx="15"/>
+            <path d="M106 60 L106 80 L84 60"/>
+          </g>
+          <g fill="#FFFFFF" fill-opacity="0.1">
+            <rect x="21" y="19" width="88" height="5" rx="2.5"/>
+            <rect x="21" y="35" width="58" height="5" rx="2.5"/>
+          </g>
+        </g>
+
+        <!-- Звёзды нижней части: 15 штук, разного размера и прозрачности -->
+        <use href="#nrReviewsStar" transform="translate(300 700) scale(0.8)" fill="#F59E0B" fill-opacity="0.28"/>
+        <use href="#nrReviewsStar" transform="translate(612 690) scale(0.6)" fill="#F59E0B" fill-opacity="0.24"/>
+        <use href="#nrReviewsStar" transform="translate(762 716) scale(0.85)" fill="#F59E0B" fill-opacity="0.28"/>
+        <use href="#nrReviewsStar" transform="translate(1160 716) scale(0.7)" fill="#F59E0B" fill-opacity="0.26"/>
+        <use href="#nrReviewsStar" transform="translate(1300 826) scale(0.9)" fill="#F59E0B" fill-opacity="0.3"/>
+        <use href="#nrReviewsStar" transform="translate(430 792) scale(0.65)" fill="#F59E0B" fill-opacity="0.25"/>
+        <use href="#nrReviewsStar" transform="translate(690 800) scale(0.7)" fill="#F59E0B" fill-opacity="0.26"/>
+        <use href="#nrReviewsStar" transform="translate(1010 950) scale(0.6)" fill="#F59E0B" fill-opacity="0.24"/>
+        <use href="#nrReviewsStar" transform="translate(150 862) scale(0.7)" fill="#F59E0B" fill-opacity="0.25"/>
+        <use href="#nrReviewsStar" transform="translate(420 930) scale(0.85)" fill="#F59E0B" fill-opacity="0.28"/>
+        <use href="#nrReviewsStar" transform="translate(786 930) scale(0.7)" fill="#F59E0B" fill-opacity="0.26"/>
+        <use href="#nrReviewsStar" transform="translate(596 1000) scale(0.65)" fill="#F59E0B" fill-opacity="0.25"/>
+        <use href="#nrReviewsStar" transform="translate(1408 872) scale(0.8)" fill="#F59E0B" fill-opacity="0.27"/>
+        <use href="#nrReviewsStar" transform="translate(1532 812) scale(0.65)" fill="#F59E0B" fill-opacity="0.24"/>
+        <use href="#nrReviewsStar" transform="translate(52 776) scale(0.65)" fill="#F59E0B" fill-opacity="0.24"/>
       </svg>
 
       <!-- Две бегущие ленты отзывов: верхняя едет влево, нижняя — вправо.
@@ -1291,7 +1405,7 @@
           class="w-full p-3.5 sm:p-4 rounded-xl bg-[#090C12] hover:bg-[#121622] border border-gray-800/80 hover:border-amber-500/50 transition-all flex items-center justify-between group active:scale-[0.99] cursor-pointer text-left"
         >
           <div class="flex items-center gap-3">
-            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold group-hover:bg-amber-500 group-hover:text-slate-950 transition-all flex-shrink-0">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold group-hover:bg-amber-500 nr-amber-ink-group-hover transition-all flex-shrink-0">
               <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-current" viewBox="0 0 24 24">
                 <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm1.07-7.75l-.9.92C12.45 11.9 12 12.5 12 14h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
               </svg>
@@ -1310,7 +1424,7 @@
           class="w-full p-3.5 sm:p-4 rounded-xl bg-[#090C12] hover:bg-[#121622] border border-gray-800/80 hover:border-amber-500/50 transition-all flex items-center justify-between group active:scale-[0.99] cursor-pointer text-left"
         >
           <div class="flex items-center gap-3">
-            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold group-hover:bg-amber-500 group-hover:text-slate-950 transition-all flex-shrink-0">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold group-hover:bg-amber-500 nr-amber-ink-group-hover transition-all flex-shrink-0">
               <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-current" viewBox="0 0 24 24">
                 <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
               </svg>
@@ -1338,7 +1452,7 @@
       <div class="grid grid-cols-2 gap-2.5 sm:gap-3 pt-4 border-t border-gray-800/80">
         <button
           onclick="openPriceCalc(); aboutMuteUnderLayer('priceCalcShowcase');"
-          class="w-full px-3 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl transition-all shadow-lg shadow-amber-500/20 active:scale-95 text-sm flex items-center justify-center gap-2 cursor-pointer"
+          class="w-full px-3 py-3 bg-amber-500 hover:bg-amber-400 nr-amber-ink font-black rounded-xl transition-all shadow-lg shadow-amber-500/20 active:scale-95 text-sm flex items-center justify-center gap-2 cursor-pointer"
         >
           <span data-i18n="aboutModal.btnDiscuss">Обсудить проект</span>
           <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
@@ -1966,7 +2080,7 @@
     <div
       id="deckSeekHitArea"
       onclick="seekDeckTrack(event)"
-      class="deck-seek-hitarea relative w-full bg-[#0A0D16] cursor-pointer select-none border-b border-amber-500/20 group"
+      class="deck-seek-hitarea relative w-full bg-[#0A0D16] cursor-pointer select-none group"
       title="Seek track position"
     >
       <!-- Полоса загрузки — бледная янтарная, под оранжевой полосой
@@ -2023,23 +2137,25 @@
       <div class="flex items-center justify-center gap-1.5 flex-shrink-0">
         <button
           onclick="prevDeckTrack()"
-          class="p-2 bg-[#090B0E] hover:bg-amber-500 hover:text-slate-950 text-gray-300 rounded-xl border border-gray-800 transition-all active:scale-95 cursor-pointer"
+          class="deck-nav-btn p-2 bg-[#090B0E] hover:bg-amber-500 nr-amber-ink-hover text-gray-300 rounded-xl border border-gray-800 transition-all active:scale-95 cursor-pointer"
           title="Previous Track"
         >
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
 
         <button
-          class="deck-play-btn w-10 h-10 flex items-center justify-center bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-full transition-all shadow-md shadow-amber-500/20 active:scale-95 flex-shrink-0 cursor-pointer"
+          class="deck-play-btn w-10 h-10 flex items-center justify-center bg-amber-500 hover:bg-amber-400 nr-amber-ink font-black rounded-full transition-all shadow-md shadow-amber-500/20 active:scale-95 flex-shrink-0 cursor-pointer"
           onclick="toggleDeckPlay()"
           title="Play / Pause"
         >
-          <svg class="deck-play-icon w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <!-- Треугольник — по центру масс (путь M8 …, центр масс на 12), сдвиг
+               ml-0.5 убран, размер иконки задаёт css/style/10-player-bar.css. -->
+          <svg class="deck-play-icon w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
         </button>
 
         <button
           onclick="nextDeckTrack()"
-          class="p-2 bg-[#090B0E] hover:bg-amber-500 hover:text-slate-950 text-gray-300 rounded-xl border border-gray-800 transition-all active:scale-95 cursor-pointer"
+          class="deck-nav-btn p-2 bg-[#090B0E] hover:bg-amber-500 nr-amber-ink-hover text-gray-300 rounded-xl border border-gray-800 transition-all active:scale-95 cursor-pointer"
           title="Next Track"
         >
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
@@ -2099,23 +2215,25 @@
       <div class="flex items-center justify-center gap-2 flex-shrink-0">
         <button
           onclick="prevDeckTrack()"
-          class="p-2.5 bg-[#090B0E] hover:bg-amber-500 hover:text-slate-950 text-gray-300 rounded-xl border border-gray-800 transition-all active:scale-95 cursor-pointer"
+          class="deck-nav-btn p-2.5 bg-[#090B0E] hover:bg-amber-500 nr-amber-ink-hover text-gray-300 rounded-xl border border-gray-800 transition-all active:scale-95 cursor-pointer"
           title="Previous Track"
         >
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
 
         <button
-          class="deck-play-btn w-11 h-11 flex items-center justify-center bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-full transition-all shadow-md shadow-amber-500/20 active:scale-95 flex-shrink-0 cursor-pointer"
+          class="deck-play-btn w-11 h-11 flex items-center justify-center bg-amber-500 hover:bg-amber-400 nr-amber-ink font-black rounded-full transition-all shadow-md shadow-amber-500/20 active:scale-95 flex-shrink-0 cursor-pointer"
           onclick="toggleDeckPlay()"
           title="Play / Pause"
         >
-          <svg class="deck-play-icon w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <!-- Треугольник — по центру масс (путь M8 …, центр масс на 12), сдвиг
+               ml-0.5 убран, размер иконки задаёт css/style/10-player-bar.css. -->
+          <svg class="deck-play-icon w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
         </button>
 
         <button
           onclick="nextDeckTrack()"
-          class="p-2.5 bg-[#090B0E] hover:bg-amber-500 hover:text-slate-950 text-gray-300 rounded-xl border border-gray-800 transition-all active:scale-95 cursor-pointer"
+          class="deck-nav-btn p-2.5 bg-[#090B0E] hover:bg-amber-500 nr-amber-ink-hover text-gray-300 rounded-xl border border-gray-800 transition-all active:scale-95 cursor-pointer"
           title="Next Track"
         >
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
@@ -2145,7 +2263,7 @@
         </div>
 
         <!-- Громкость (только на компьютере) -->
-        <div class="hidden lg:flex items-center gap-1.5 bg-[#06070B] px-2.5 py-1.5 rounded-xl border border-gray-800 ml-1">
+        <div class="deck-volume-box hidden lg:flex items-center gap-1.5 bg-[#06070B] px-2.5 py-1.5 rounded-xl border border-gray-800 ml-1">
           <svg class="w-4 h-4 text-amber-500 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>

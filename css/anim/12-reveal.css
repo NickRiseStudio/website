@@ -70,7 +70,6 @@
 .nr-anim-idle .nr-calc-cta::after,
 .nr-anim-idle .popular-badge::after,
 .nr-anim-idle .popular-rack-card::before,
-.nr-anim-idle .nr-current,
 .nr-anim-idle .nr-eqbars i { animation-play-state: paused !important; }
 
 footer,

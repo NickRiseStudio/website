@@ -1419,7 +1419,7 @@ let audioCtx = null;
 let audioGraphFailed = false;
 const audioGainMap = new WeakMap();     // el -> GainNode
 const audioLevelMap = new WeakMap();    // el -> текущий уровень 0..1
-const audioAnalyserMap = new WeakMap(); // el -> AnalyserNode (только для отчёта)
+const audioAnalyserMap = new WeakMap(); // el -> AnalyserNode (спектр эквалайзера + отчёт)
 
 function audioGraphWanted() {
   return AUDIO_GRAPH_ENABLED;
@@ -1519,14 +1519,16 @@ function attachAudioGraph(el) {
   el.muted = false;
   el.volume = 1;
 
-  if (AB_DEBUG) {
-    try {
-      const an = ctx.createAnalyser();
-      an.fftSize = 1024;
-      gain.connect(an);
-      audioAnalyserMap.set(el, an);
-    } catch (err) {}
-  }
+  /* Анализатор подключаем всегда, а не только под ?abdbg=1: он даёт реальный
+     частотный спектр звука для фонового эквалайзера (animations.js →
+     updateSpectrumBands) и RMS-отчёт abRms. Отвод «подслушивающий», на звук
+     не влияет. */
+  try {
+    const an = ctx.createAnalyser();
+    an.fftSize = 1024;
+    gain.connect(an);
+    audioAnalyserMap.set(el, an);
+  } catch (err) {}
   return gain;
 }
 
