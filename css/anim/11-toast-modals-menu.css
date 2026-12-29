@@ -64,6 +64,32 @@
   100% { background-position: -70% 0; opacity: 0.75; }
 }
 
+/* «Обо мне» на телефоне/планшете: общий блик (nrModalSheen через
+   background-position) «застревал» на экране, а на карточке-в-размер блик
+   резался её же краем. Здесь блик ОДИН РАЗ пролетает СЛЕВА НАПРАВО и исчезает.
+   Слой ::after втрое шире карточки (карточка по центру): полоса-блик целиком
+   лежит внутри слоя, поэтому не режется по его границам — наружу её обрезает
+   только overflow: hidden самой карточки (естественный выход сквозь верх/низ).
+   Едем слой через translateX: ±60% его ширины — с запасом, чтобы полоса ушла
+   за оба края при любых пропорциях экрана; both держит конечный кадр (за
+   правым краем → блик больше не виден).
+   Специфичность #aboutModal.active … (1,2,0) перебивает общий
+   .modal-overlay.active … (0,3,0). Остальные модалки не тронуты. */
+#aboutModal.active .modal-content::after {
+  left: -100%;
+  right: auto;
+  width: 300%;
+  background: linear-gradient(118deg, transparent 38%, rgba(245, 158, 11, 0.18) 50%, transparent 62%);
+  background-size: 100% 100%;
+  background-position: 50% 50%;
+  animation: nrAboutSheen 1.8s var(--nr-ease) 0.25s both;
+}
+
+@keyframes nrAboutSheen {
+  0%   { transform: translateX(-60%); }
+  100% { transform: translateX(60%); }
+}
+
 .modal-overlay.active .rack-bolt { animation: nrBoltSpin 1.2s var(--nr-snap); }
 
 @keyframes nrBoltSpin {

@@ -85,6 +85,72 @@
   box-shadow: 0 0 20px rgba(245, 158, 11, 0.22), 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 0 16px rgba(245, 158, 11, 0.08);
 }
 
+/* ═══════════════════════════════════════════════════════════════════════
+   СТЕКЛО: КАРТОЧКИ УСЛУГ, ОТЗЫВОВ, КОНТАКТОВ И ПРИМЕРОВ A/B
+   «Стеклянная» карточка без собственной заливки: фон под ней остаётся
+   видимым (у сквозного фона это пылинки-«блики», css/anim/14-particles.css),
+   лёгкое размытие, светлая кромка и блик по верхнему ребру. Вид общий для
+   четырёх разделов — значения менять всем вместе, иначе разделы разойдутся
+   (то же правило, что у теней выше).
+
+   Почему заливки нет вовсе, а размытие почти нулевое (2px): пылинки — точки
+   радиусом 5–12px, и размытие растирает именно их. Замер в браузере
+   (замороженный холст пылинок, одна и та же карточка; прирост яркости в
+   кадре «с пылинками» против «без»): без размытия 29–30 уровней — как и вне
+   карточек, blur(2px) — 16–18, blur(4px) — 9, blur(8px) — 4–7, blur(14px) —
+   0–1. Поэтому background: transparent и blur(2px): блики за карточкой видны,
+   фон лишь чуть мягчится. Любая подложка гасит остаток (даже 0.16), поэтому
+   заливки нет совсем. Плотная подложка осталась только в @supports not —
+   там размытия нет и текст надо чем-то прикрыть.
+
+   ГДЕ ЧТО ЛЕЖИТ (везде 2px; у отзывов те же 2px, но без saturate(140%) —
+   за карточками узор облачков, и насыщенность сдвигала цвет стекла):
+     • услуги и контакты — этот блок (стойка .rack-card и .popular-rack-card);
+     • отзывы — css/style/18-reviews.css → #reviews .review-card;
+     • FAQ — css/style/15-faq-text.css → «СТЕКЛО КАРТОЧЕК FAQ» (как отзывы:
+       blur без saturate — за карточками узор знаков вопроса);
+     • примеры A/B — css/anim/06-tracks.css → #trackListContainer > div.
+   Модалки («Обо мне», «Связаться», калькулятор) не затрагиваются:
+   селекторы идут по id секций, а не по общему .rack-card.
+
+   Почему по id: утилиты Tailwind (.rack-card, bg-[#…], hover:bg-[#…]) имеют
+   специфичность (0,1,0) и проигрывают селектору с id (1,0,0) без !important —
+   разметку и собранный tailwind.css трогать не нужно.
+
+   Размытие — единственное место backdrop-filter в проекте. Подложка
+   подобрана так, чтобы текст читался и без размытия: в браузерах без
+   backdrop-filter (@supports ниже) она просто становится плотнее.
+   Блики/тени при наведении — группа 8 ниже (там уже inset 0 1px 0).
+   ═══════════════════════════════════════════════════════════════════════ */
+#servicesContainer > *,
+#contacts .rack-card {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(2px) saturate(140%);
+  backdrop-filter: blur(2px) saturate(140%);
+}
+
+/* «Популярный» тариф — то же стекло, но с лёгкой янтарной тонировкой: по ней
+   карточка и опознаётся. Плотнее нельзя — за карточкой те же блики (см.
+   шапку блока). Янтарная рамка (border: 2px solid #F59E0B !important) и аура
+   остаются из правил выше. */
+#servicesContainer > .popular-rack-card {
+  background: rgba(245, 158, 11, 0.05);
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.22), 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 0 16px rgba(245, 158, 11, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Без размытия подложка плотная: backdrop-filter не работает, и держать текст
+   на голом фоне нельзя. Отзывы и треки — те же @supports в своих файлах
+   (см. шапку блока). */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #servicesContainer > *,
+  #servicesContainer > .popular-rack-card,
+  #contacts .rack-card {
+    background-color: rgba(13, 17, 25, 0.94);
+  }
+}
+
 .popular-rack-card * {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -154,6 +220,21 @@
 
 #servicesContainer > *.is-flipped .service-card-inner {
   transform: rotateY(180deg);
+}
+
+/* Клики принимает только видимая грань. Иначе у перевёрнутой карточки лицевая
+   сторона (спрятана backface-visibility, но остаётся в той же 3D-зоне) зеркалит
+   свою кнопку «Заказать» в левый нижний угол оборота и в браузерах всё равно
+   ловит клики — тогда нажатие в левом нижнем углу перевёрнутой карточки
+   открывало расчёт (js/calculator.js → openPriceCalcForService). */
+.service-card-face--back {
+  pointer-events: none;
+}
+#servicesContainer > *.is-flipped .service-card-face--front {
+  pointer-events: none;
+}
+#servicesContainer > *.is-flipped .service-card-face--back {
+  pointer-events: auto;
 }
 
 /* Кнопка «Назад» на обратной стороне карточки услуги */
@@ -450,7 +531,7 @@
   }
 
   #servicesContainer > .popular-rack-card:hover {
-    box-shadow: 0 0 20px rgba(245, 158, 11, 0.22), 0 10px 22px rgba(0, 0, 0, 0.4), inset 0 0 16px rgba(245, 158, 11, 0.08);
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.22), 0 10px 22px rgba(0, 0, 0, 0.4), inset 0 0 16px rgba(245, 158, 11, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   }
 }
 

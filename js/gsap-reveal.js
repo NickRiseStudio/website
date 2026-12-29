@@ -69,6 +69,11 @@ function animateScrollBlock(selectorOrEls, options = {}) {
      GSAP-твин идёт по ОБЁРТКЕ кнопки (transform родителя создал бы отдельный
      композитный слой — текст кнопки «сереет» на Windows). */
   const clearProps = options.clearProps || undefined;
+  /* Необязательное fade: false — только подъём, без растворения. Нужно
+     стеклянным карточкам (backdrop-filter): пока у элемента opacity < 1, он
+     становится backdrop root и размытие не видит фон — blur включался бы
+     только в конце фейда (см. css/anim/12-reveal.css → nr-reveal-slide). */
+  const fade = options.fade !== false;
 
   els.forEach((el, idx) => {
     // Прежние триггеры этого элемента снимаются
@@ -79,7 +84,7 @@ function animateScrollBlock(selectorOrEls, options = {}) {
     });
 
     // По умолчанию строго закрыто
-    gsap.set(el, { y: yVal, opacity: 0 });
+    gsap.set(el, { y: yVal, opacity: fade ? 0 : 1 });
 
     const trigEl = trigger ? (typeof trigger === 'string' ? document.querySelector(trigger) : trigger) : el;
     if (!trigEl) return;
@@ -90,7 +95,7 @@ function animateScrollBlock(selectorOrEls, options = {}) {
     // и остаётся на месте — при прокрутке вверх ничего не прячется.
     gsap.fromTo(
       el,
-      { y: yVal, opacity: 0 },
+      { y: yVal, opacity: fade ? 0 : 1 },
       {
         y: 0,
         opacity: 1,
@@ -176,7 +181,9 @@ function initPlayerGsapAnimation() {
   if (!isPlayerInView) {
     if (sectionHeader) gsap.set(sectionHeader, { y: 24, opacity: 0 });
     if (langSwitcher) gsap.set(langSwitcher, { y: 18, opacity: 0 });
-    trackCards.forEach(card => gsap.set(card, { y: 26, opacity: 0 }));
+    // Карточки треков — стекло (css/anim/06-tracks.css → «Стекло»): только
+    // подъём, без растворения — при opacity < 1 размытие не видит фон.
+    trackCards.forEach(card => gsap.set(card, { y: 26 }));
     if (paginationContainer) gsap.set(paginationContainer, { y: 16, opacity: 0 });
   }
 
@@ -297,7 +304,7 @@ function initPlayerTrackCardsTimeline(initialPreHide = true, alreadyAnimated = f
   const isAlreadyInView = rect.top < vh * 0.83 && rect.bottom > 0;
 
   if (initialPreHide && !isAlreadyInView && !alreadyAnimated) {
-    gsap.set(trackCards, { y: 26, opacity: 0 });
+    gsap.set(trackCards, { y: 26 });
   }
 
   playerTracksTimeline = gsap.timeline({
@@ -315,8 +322,8 @@ function initPlayerTrackCardsTimeline(initialPreHide = true, alreadyAnimated = f
 
   playerTracksTimeline.fromTo(
     trackCards,
-    { y: 26, opacity: 0 },
-    { y: 0, opacity: 1, duration: 0.45, stagger: 0.07, ease: 'power2.out' },
+    { y: 26 },
+    { y: 0, duration: 0.45, stagger: 0.07, ease: 'power2.out' },
     0
   );
 
@@ -473,7 +480,9 @@ function initServicesGsapAnimation() {
   // Снимаем твины прошлого запуска и ставим стартовое (скрытое) состояние.
   cards.forEach(card => {
     gsap.killTweensOf(card);
-    if (!mobileCarousel) gsap.set(card, { y: 20, opacity: 0 });
+    // Оболочка карточки — стекло (css/style/06-services.css → «СТЕКЛО»): только
+    // подъём, без растворения — при opacity < 1 размытие не видит фон.
+    if (!mobileCarousel) gsap.set(card, { y: 20 });
 
     const innerEls = card.querySelectorAll(cardInnerSelectors.join(','));
     if (innerEls.length) {
@@ -542,8 +551,8 @@ function initServicesGsapAnimation() {
     if (!mobileCarousel) {
       cardTl.fromTo(
         card,
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out', overwrite: 'auto' },
+        { y: 20 },
+        { y: 0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' },
         wave
       );
     }
@@ -773,17 +782,19 @@ function initFaqGsapAnimation() {
     }
   });
 
-  // Каждый вопрос FAQ — независимый объект, привязанный к своей позиции на экране
+  // Каждый вопрос FAQ — независимый объект, привязанный к своей позиции на экране.
+  // Только подъём, без растворения: карточка — стекло (backdrop-filter), а пока
+  // у неё opacity < 1, она становится backdrop root и размытие не видит фон —
+  // blur включался бы только в конце фейда (то же у отзывов, 12-reveal.css).
   faqItems.forEach((item) => {
-    // По умолчанию строго закрыто
-    gsap.set(item, { y: 20, opacity: 0 });
+    // По умолчанию опущен на 20px ниже своей позиции
+    gsap.set(item, { y: 20 });
 
     gsap.fromTo(
       item,
-      { y: 20, opacity: 0 },
+      { y: 20 },
       {
         y: 0,
-        opacity: 1,
         duration: 0.45,
         ease: 'power2.out',
         overwrite: 'auto',
@@ -927,7 +938,9 @@ function initGsapAnimations() {
 
   // 4. Контакты: заголовок на 88%, корпус-стойка на 85%, каскад кнопок на 85%
   animateScrollBlock('#contacts .text-center', { duration: 0.5, y: 20, start: 'top 88%' });
-  animateScrollBlock('#contacts .rack-card', { duration: 0.5, y: 18, start: 'top 85%' });
+  // Стойка контактов — стекло (css/style/06-services.css → «СТЕКЛО»): только
+  // подъём, без растворения (fade: false), иначе размытие пропадает до конца фейда.
+  animateScrollBlock('#contacts .rack-card', { duration: 0.5, y: 18, start: 'top 85%', fade: false });
   initContactsGsapAnimation();
 
   // 5. Подвал: раскрывается на 92%

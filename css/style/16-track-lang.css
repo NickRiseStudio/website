@@ -67,7 +67,7 @@
    плашка выглядела объёмной; остался только плоский цвет.
 
    ПОЧЕМУ ЦВЕТА ЗДЕСЬ, А НЕ УТИЛИТАМИ TAILWIND. tailwind.css собран заранее
-   (сборки в репозитории нет), и классов вроде bg-[#303541] или
+   (сборки в репозитории нет), и классов вроде bg-[#1A202C] или
    border-gray-600 в нём просто нет — утилита молча не сработала бы.
    !important — по той же причине, что и в размерах: базовое правило
    .track-lang-btn выше тоже всё задаёт через !important, да и у неактивной
@@ -77,8 +77,8 @@
    border, у неактивной — border border-gray-800/80. Обе рамки 1px, поэтому
    при переключении языка кнопки не «прыгают» на 2px. */
 .track-lang-btn.is-active {
-  background: #303541 !important;
-  color: #f9fafb !important;
+  background: #1A202C !important;
+  color: #FFFFFF !important;
   border-color: #4a505b !important;
   box-shadow: none !important;
 }

@@ -437,7 +437,7 @@ body.nr-menu-open {
 .toast {
   background: #121622;
   border: 1px solid #F59E0B;
-  color: #F3F4F6;
+  color: #FFFFFF;
   padding: 12px 22px;
   border-radius: 14px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(245, 158, 11, 0.25);
@@ -515,7 +515,7 @@ body:has(#stickyPlayerBar.active) {
    касанием, — крестик оставался бы подсвеченным после закрытия окна. */
 @media (hover: hover) and (pointer: fine) {
   .nr-modal-close:hover {
-    color: #F3F4F6;
+    color: #FFFFFF;
     border-color: rgba(245, 158, 11, 0.5);
     background: #1C212E;
   }

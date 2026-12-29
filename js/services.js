@@ -319,7 +319,7 @@ function renderServices() {
           <div class="service-card-bottom">
             <div class="service-card-divider h-px bg-gray-800/80 my-3 sm:my-5"></div>
             <button
-              class="service-card-back-btn w-full py-2.5 px-5 bg-transparent hover:bg-white/5 text-gray-200 font-bold rounded-xl border border-gray-700 hover:border-amber-500/60 transition-all duration-200 active:scale-95 text-sm cursor-pointer"
+              class="service-card-back-btn w-full py-2.5 px-5 bg-transparent hover:bg-white/5 text-white font-bold rounded-xl border border-gray-700 hover:border-amber-500/60 transition-all duration-200 active:scale-95 text-sm cursor-pointer"
             >
               <span>${backBtnText}</span>
             </button>

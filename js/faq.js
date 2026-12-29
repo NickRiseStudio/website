@@ -98,7 +98,7 @@ function renderFaq() {
         class="w-full p-5 sm:p-6 text-left flex justify-between items-center gap-4 group focus:outline-none cursor-pointer select-none"
         aria-expanded="false"
       >
-        <span class="faq-q-text flex-1 min-w-0 text-base sm:text-lg font-bold text-gray-100 group-hover:text-amber-400 transition-colors">
+        <span class="faq-q-text flex-1 min-w-0 text-base sm:text-lg font-bold text-white group-hover:text-amber-400 transition-colors">
           ${q}
         </span>
         <span id="faq-icon-${itemKey}" class="w-8 h-8 rounded-full bg-gray-900 border border-gray-800 flex items-center justify-center text-amber-500 font-bold transition-all duration-300 flex-shrink-0">

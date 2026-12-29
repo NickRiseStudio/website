@@ -56,7 +56,7 @@
      внешней тенью (плашка выглядела объёмной) — теперь ровный цвет без
      градиента, блика и тени, как и активная кнопка языка в примерах
      сведения (css/style/16-track-lang.css → .track-lang-btn.is-active). */
-  background: #303541;
+  background: #1A202C;
   border-radius: 6px;
   transition: transform 0.52s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.52s ease;
   z-index: 1;
@@ -87,11 +87,11 @@
   text-align: center;
 }
 
-/* Активная буква светлая (#f9fafb), потому что плашка под ней тёмно-серая;
+/* Активная буква светлая (#FFFFFF), потому что плашка под ней тёмно-серая;
    раньше буква была почти чёрной (#020617) — она читалась поверх янтарного
    ползунка. Неактивная буква осталась прежней (серый #9ca3af). */
 #langToggleContainer[data-lang="ru"] #btnLangRu {
-  color: #f9fafb !important;
+  color: #FFFFFF !important;
   font-weight: 800 !important;
 }
 
@@ -106,7 +106,7 @@
 }
 
 #langToggleContainer[data-lang="en"] #btnLangEn {
-  color: #f9fafb !important;
+  color: #FFFFFF !important;
   font-weight: 800 !important;
 }
 

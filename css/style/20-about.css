@@ -85,6 +85,12 @@
                 visibility 0s linear;
   }
 
+  /* Закрытый раздел: кадр, оставшийся is-active на момент закрытия, сам держит
+     visibility: visible, а кнопки кадра 3 под .nr-three-armed.is-in — pointer-events: auto.
+     Прозрачность (opacity: 0) клики не гасит, поэтому такие невидимые кнопки
+     продолжали ловить клики на странице. Принудительно прячем кадры. */
+  .nr-about-overlay:not(.active) .nr-about-slide { visibility: hidden; }
+
   /* Рамка ровно 16:9: ширина не больше экрана и не больше «высота x 16/9»,
      поэтому высота всегда влезает в экран целиком, а на мониторе ровно 16:9
      раздел занимает экран без полей. container-type делает рамку контейнером:
@@ -402,7 +408,7 @@
 
   .nr-about-title {
     margin: 0;
-    color: #F3F4F6; /* потолок яркости, см. .text-white */
+    color: #FFFFFF; /* потолок яркости, см. .text-white */
     font-size: 4.05cqw;
     font-weight: 900;
     line-height: 0.98;
@@ -425,7 +431,7 @@
 
   .nr-about-subhead {
     margin: 0;
-    color: #F3F4F6; /* потолок яркости, см. .text-white */
+    color: #FFFFFF; /* потолок яркости, см. .text-white */
     font-size: 3.1cqw;
     font-weight: 900;
     line-height: 1.02;
@@ -442,7 +448,7 @@
 
   .nr-about-lead {
     margin: 0;
-    color: #F3F4F6; /* потолок яркости, см. .text-white */
+    color: #FFFFFF; /* потолок яркости, см. .text-white */
     font-size: 2.9cqw;
     font-weight: 900;
     line-height: 1.12;
@@ -634,7 +640,7 @@
     border: 1px solid rgba(55, 65, 81, 0.7);
     border-radius: 0.9cqw;
     background: rgba(9, 12, 18, 0.55);
-    color: #E5E7EB;
+    color: #FFFFFF;
     font-size: 1.3cqw;
     font-weight: 700;
     line-height: 1.25;
@@ -681,7 +687,7 @@
     border: 1px solid #374151;
     border-radius: 1cqw;
     background: #14171F;
-    color: #F3F4F6; /* потолок яркости, см. .text-white */
+    color: #FFFFFF; /* потолок яркости, см. .text-white */
     font-size: 1.2cqw;
     font-weight: 800;
     /* 1.15 вместо базового: две строки подписи не слипаются. */
@@ -731,7 +737,7 @@
     border: 1px solid rgba(55, 65, 81, 0.7);
     border-radius: 0.8cqw;
     background: rgba(9, 12, 18, 0.55);
-    color: #E5E7EB;
+    color: #FFFFFF;
     font-size: 1.05cqw;
     font-weight: 700;
     text-align: left;
@@ -743,7 +749,7 @@
     width: 1.2cqw;
     height: 1.2cqw;
     flex-shrink: 0;
-    color: #6B7280;
+    color: #9CA3AF;
     transition: color 0.3s ease, transform 0.3s ease;
   }
 
@@ -761,7 +767,7 @@
     top: 3%;
     left: 3.5%;
     z-index: 4;
-    color: rgba(156, 163, 175, 0.75);
+    color: #9CA3AF;
     font-family: 'Space Grotesk', 'Manrope', ui-monospace, monospace;
     font-size: 0.8cqw;
     letter-spacing: 0.22em;
@@ -795,7 +801,7 @@
   .nr-about-close:hover {
     border-color: rgba(245, 158, 11, 0.5);
     background: rgba(20, 23, 31, 0.9);
-    color: #F3F4F6; /* потолок яркости, см. .text-white */
+    color: #FFFFFF; /* потолок яркости, см. .text-white */
   }
 
   .nr-about-dots {

@@ -7,6 +7,7 @@
 // Как работает: оборачивает глобальные функции плеера (оригинал первым) и
 //         слушает клики/скролл; шлёт события в window.umami.track. Если скрипт
 //         Umami не загрузился (блокировщик) — тихо ничего не делает.
+//         Сам трекер подключает loadUmami(): index.html его не грузит.
 // События (data — доп. свойства):
 //   track_play / track_pause / track_source / track_listen (>=30 c) — плеер;
 //   section_view — раздел в кадре; nav_click — клик по якорю;
@@ -28,6 +29,32 @@
       if (data) window.umami.track(name, data);
       else window.umami.track(name);
     } catch (e) {}
+  }
+
+  /* Трекер Umami подключаем сами, а не тегом в <head>: он сторонний, и его
+     загрузка не должна задерживать наши скрипты. http-скрипт с defer в <head>
+     встаёт ПЕРВЫМ в очередь defer — браузер не выполнит ни один следующий
+     defer и не поднимет DOMContentLoaded, пока cloud.umami.is не ответит
+     (заставка #nr-boot в это время висит, а её inline-страховка через 4 с
+     открывает неинициализированную страницу). Здесь async: грузится
+     параллельно, никого не ждёт; события до его появления track() пропускает.
+     data-domains — считаем только боевой домен: локальные проверки в
+     статистику не попадают. data-exclude-hash — хэши разделов (#player,
+     #reviews…), которые пишет js/scroll.js, не плодят лишние просмотры:
+     разделы считает наше событие section_view. */
+  const UMAMI_SRC = 'https://cloud.umami.is/script.js';
+  const UMAMI_WEBSITE_ID = 'e785c71a-0299-4444-9d23-e42bac97ae51';
+  const UMAMI_DOMAINS = 'nickrisestudio.github.io';
+
+  function loadUmami() {
+    if (window.umami) return;   // уже есть (кэш/расширение) — второй раз не грузим
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = UMAMI_SRC;
+    s.setAttribute('data-website-id', UMAMI_WEBSITE_ID);
+    s.setAttribute('data-domains', UMAMI_DOMAINS);
+    s.setAttribute('data-exclude-hash', 'true');
+    document.head.appendChild(s);
   }
 
   /* Обёртка над глобальной функцией: оригинал первым и его результат наружу,
@@ -256,6 +283,7 @@
   }
 
   function init() {
+    loadUmami();
     initSections();
     initExit();
     document.addEventListener('click', onClick);

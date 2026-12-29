@@ -143,6 +143,9 @@
 
   #reviews .review-card:hover {
     transform: translateY(-8px);
-    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
+    /* Блик по верхнему ребру — из «стекла» (css/style/18-reviews.css →
+       #reviews .review-card): без него карточка под курсором теряла бы светлую
+       кромку, как у карточек треков (css/anim/06-tracks.css). */
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   }
 }

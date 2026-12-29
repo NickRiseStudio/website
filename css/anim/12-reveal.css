@@ -30,6 +30,13 @@
 
 .nr-reveal.nr-in { opacity: 1; transform: none; }
 
+/* «Только подъём», без растворения. Вешает js/animations.js → initReveal на
+   ряды лент отзывов: карточки — стекло (backdrop-filter), а пока у элемента
+   или его предка opacity < 1, он становится backdrop root и размытие не
+   видит фон — blur включается только в конце фейда. Здесь opacity держим
+   единицей с первого кадра, едет один transform. */
+.nr-reveal.nr-reveal-slide { opacity: 1; }
+
 .nr-reveal[data-nr-d="1"] { transition-delay: 0.08s; }
 
 .nr-reveal[data-nr-d="2"] { transition-delay: 0.16s; }

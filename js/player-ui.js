@@ -2123,11 +2123,12 @@ function renderTrackList(animate = false) {
 
     if (animate && typeof gsap !== 'undefined' && container.children.length > 0) {
       gsap.killTweensOf(container.children);
+      // Карточки треков — стекло (backdrop-filter): только подъём, без
+      // растворения — при opacity < 1 размытие не видит фон (backdrop root).
       gsap.fromTo(
         container.children,
-        { opacity: 0, y: 26 },
+        { y: 26 },
         {
-          opacity: 1,
           y: 0,
           duration: 0.45,
           stagger: 0.07,
@@ -2146,7 +2147,7 @@ function renderTrackList(animate = false) {
 
     if (visibleTracks.length === 0) {
       const emptyDiv = document.createElement('div');
-      emptyDiv.className = 'col-span-full py-12 text-center text-gray-500 text-xs sm:text-sm font-medium';
+      emptyDiv.className = 'col-span-full py-12 text-center text-gray-400 text-xs sm:text-sm font-medium';
       emptyDiv.textContent = currentLang === 'ru' ? 'Пока нет доступных треков' : 'No tracks available yet';
       container.appendChild(emptyDiv);
     }
@@ -2159,11 +2160,12 @@ function renderTrackList(animate = false) {
 
     if (animate && typeof gsap !== 'undefined' && container.children.length > 0) {
       gsap.killTweensOf(container.children);
+      // Карточки треков — стекло (backdrop-filter): только подъём, без
+      // растворения — при opacity < 1 размытие не видит фон (backdrop root).
       gsap.fromTo(
         container.children,
-        { opacity: 0, y: 26 },
+        { y: 26 },
         {
-          opacity: 1,
           y: 0,
           duration: 0.45,
           stagger: 0.07,

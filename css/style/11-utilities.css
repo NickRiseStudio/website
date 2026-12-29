@@ -116,10 +116,11 @@
   border-bottom-color: transparent;
 }
 
-/* Размытия фона (backdrop-filter) в проекте нет — ни у панелей
-   (.mixer-track-fixed, .sticky-player-bar, .modal-overlay, .nr-ab-overlay), ни у
-   шапки. Поэтому плотность фона панелей при прокрутке НЕ меняется: она
-   постоянная, без скачков между 0.96 и 0.98. */
+/* Размытия фона (backdrop-filter) у панелей нет — ни у .mixer-track-fixed,
+   .sticky-player-bar, .modal-overlay, .nr-ab-overlay, ни у шапки. Оно есть
+   только у «стеклянных» карточек (css/style/06-services.css → «СТЕКЛО»).
+   Поэтому плотность фона панелей при прокрутке НЕ меняется: она постоянная,
+   без скачков между 0.96 и 0.98. */
 /* Fast touch response: eliminates mobile tap delay */
 a, button, [role="button"], input, select, textarea, .cursor-pointer {
   touch-action: manipulation;

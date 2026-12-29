@@ -225,7 +225,7 @@ const CONFIG = {
         button: 'БАЗА ЗНАНИЙ'
       },
       contacts: {
-        subtitle: '<span class="font-semibold text-gray-200">Свяжитесь со мной напрямую<br class="lg:hidden"/> для обсуждения вашего проекта.</span><br/><span class="text-amber-400 font-extrabold mt-1 inline-block">На связи 7 дней в неделю.</span>',
+        subtitle: '<span class="font-semibold text-gray-300">Свяжитесь со мной напрямую<br class="lg:hidden"/> для обсуждения вашего проекта.</span><br/><span class="text-amber-400 font-extrabold mt-1 inline-block">На связи 7 дней в неделю.</span>',
         telegramBtn: 'Открыть Telegram',
         copyTgUsername: 'Копировать TG',
         emailBtn: 'Написать на Email',
@@ -522,7 +522,7 @@ const CONFIG = {
         button: 'KNOWLEDGE BASE'
       },
       contacts: {
-        subtitle: '<span class="font-semibold text-gray-200">Reach out directly to discuss your project.</span><br/><span class="text-amber-400 font-extrabold mt-1 inline-block">Available 7 days a week.</span>',
+        subtitle: '<span class="font-semibold text-gray-300">Reach out directly to discuss your project.</span><br/><span class="text-amber-400 font-extrabold mt-1 inline-block">Available 7 days a week.</span>',
         telegramBtn: 'Open Telegram',
         copyTgUsername: 'Copy Telegram',
         emailBtn: 'Send an Email',

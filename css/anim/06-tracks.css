@@ -79,7 +79,15 @@
 .track-peek-panel > div {
   position: relative;
   transition: transform 0.42s var(--nr-ease), border-color 0.35s ease, background-color 0.35s ease, box-shadow 0.42s ease;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  /* Стекло (общий вид и значения — css/style/06-services.css → «СТЕКЛО»):
+     без собственной заливки, лёгкое размытие фона и светлая кромка. Фон в
+     разметке задан утилитой bg-[#0B0E15] (0,1,0) — селектор с id её
+     перебивает; hover-фон — группа 8 ниже. */
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(2px) saturate(140%);
+  backdrop-filter: blur(2px) saturate(140%);
 }
 
 #trackListContainer > div::after {
@@ -110,13 +118,23 @@
   100% { background-position: -55% 0; opacity: 0; }
 }
 
-/* Фон выбранного трека. Класс nr-track-selected ставит js/player-ui.js →
-   createTrackCard и renderTrackList. Утилиты bg-[#1A1F2B] в собранном
-   tailwind.css нет (в JS это единственное место с таким классом), поэтому фон
-   задаём здесь: без него карточка выбранного трека становилась прозрачной. */
+/* Фон выбранного трека — то же стекло, но с янтарной тонировкой (класс
+   nr-track-selected ставит js/player-ui.js → createTrackCard и
+   renderTrackList; янтарная рамка — border-amber-500 из разметки). Утилиты
+   bg-[#1A1F2B] в собранном tailwind.css нет, поэтому фон задаём здесь. */
 #trackListContainer > div.nr-track-selected,
 .track-peek-panel > div.nr-track-selected {
-  background-color: #1A1F2B;
+  background: rgba(245, 158, 11, 0.05);
+}
+
+/* Без размытия подложка плотнее — как у услуг и контактов (см. шапку блока
+   «СТЕКЛО» в css/style/06-services.css). */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #trackListContainer > div,
+  .track-peek-panel > div { background-color: rgba(13, 17, 25, 0.94); }
+
+  #trackListContainer > div.nr-track-selected,
+  .track-peek-panel > div.nr-track-selected { background-color: rgba(34, 26, 14, 0.94); }
 }
 
 /* Активный трек */
@@ -126,8 +144,8 @@
 #trackListContainer > div.nr-current { animation: nrCurrentGlow 3s ease-in-out infinite; }
 
 @keyframes nrCurrentGlow {
-  0%, 100% { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(245, 158, 11, 0.08); }
-  50%      { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), 0 8px 30px rgba(245, 158, 11, 0.26); }
+  0%, 100% { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(245, 158, 11, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.16); }
+  50%      { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), 0 8px 30px rgba(245, 158, 11, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.16); }
 }
 
 /* Эквалайзер поверх обложки играющего трека */
@@ -534,8 +552,18 @@
     transform: translateY(-4px);
     /* Наведение — как у карточек отзывов (css/style/18-reviews.css →
        #reviews .review-card:hover): тень подъёма тоже короткая и мягкая.
-       Янтарного свечения по краям нет — только тёмная тень. */
-    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
+       Янтарного свечения по краям нет — только тёмная тень. Блик по верхнему
+       ребру — из «стекла» (группа 1 выше). */
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  /* Фон при наведении — вместо утилиты hover:bg-[#0F131E] из разметки: её
+     (0,2,0) перебивает селектор с id, поэтому светлеет подложка «стекла»
+     здесь. Меняется только цвет под градиентом — он и стоит в transition
+     (background-color 0.35s), поэтому переход плавный. Выбранный трек не
+     трогаем — у него своя янтарная тонировка. */
+  #trackListContainer > div:not(.nr-track-selected):hover {
+    background-color: rgba(40, 50, 70, 0.22);
   }
 
   #trackListContainer > div:hover::after { animation: nrCardSheen 1.35s var(--nr-ease); }

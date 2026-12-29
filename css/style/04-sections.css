@@ -64,12 +64,12 @@
   #services { padding: 60px 0; }
   #faq      { padding: 50px 0 70px; }
   #contacts { padding: 80px 0 80px; }
-  #reviews  { padding: 30px 0; }
+  #reviews  { padding: 30px 0 50px; }
 
   /* Внешний margin-block-end 80px от lg:space-y-20 здесь гасится: в общий
      список «margin-bottom: 0» выше #reviews не входит, и под лентами отзывов
      иначе висит пустая полоса. Между лентами и «Контактами» остаются только
-     padding самой секции (30px) и padding-top «Контактов» (80px). На телефоне
+     padding самой секции (50px снизу) и padding-top «Контактов» (80px). На телефоне
      зазор тоже погашен — см. блок «ОТСТУПЫ СЕКЦИЙ НА ТЕЛЕФОНЕ» ниже; на
      планшете (64px от space-y-16) он остаётся. */
   #reviews  { margin-bottom: 0; }
@@ -231,12 +231,12 @@
   #services { padding: 30px 0 40px; }
   #faq      { padding: 30px 0 40px; }
   #contacts { padding: 55px 0 60px; }
-  #reviews  { padding: 30px 0 35px; }
+  #reviews  { padding: 30px 0 50px; }
 
   /* Внешний margin-block-end 32px от space-y-8 (index.html) здесь гасится: в
      общий список «margin-bottom: 0» выше #reviews он не входит, и под лентами
      отзывов иначе висит пустая полоса. Остаются только padding самой секции
-     (30px сверху, 35px снизу) и padding-top «Контактов» (55px). На планшете
+     (30px сверху, 50px снизу) и padding-top «Контактов» (55px). На планшете
      (sm:space-y-16) и компьютере (lg:space-y-20) зазор остаётся. */
   #reviews  { margin-bottom: 0; }
 

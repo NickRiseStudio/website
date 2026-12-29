@@ -140,7 +140,7 @@ body:has(#stickyPlayerBar.active) .nr-social-rail {
   background: linear-gradient(160deg, rgba(18, 22, 34, 0.98), rgba(9, 12, 18, 0.98));
   border: 1px solid rgba(245, 158, 11, 0.45);
   box-shadow: 0 0 38px rgba(0, 0, 0, 0.7), 0 0 26px rgba(245, 158, 11, 0.2);
-  color: #F3F4F6;
+  color: #D1D5DB;
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.5;
