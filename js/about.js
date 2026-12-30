@@ -23,10 +23,10 @@
 // вниз. Пока слой открыт, раздел помечен aria-hidden — двух aria-modal на
 // экране быть не должно (aboutMuteUnderLayer).
 const ABOUT_SHOWCASE_MQ = '(min-width: 1024px)';
-// мс: столько кадр держит следующий жест. 300 — примерно длина анимации кадра
-// (css/anim/15-about.css): быстрее жест не читается, а больше — 1-й → 3-й кадр
-// занимал бы полторы секунды.
-const ABOUT_STEP_LOCK = 300;
+// мс: столько раздел держит следующий жест — заметная пауза между кадрами.
+// 650 = «один рывок = один кадр»: при 300 мс одним прокрутом колеса или фликом
+// тачпада пролетали до последнего кадра.
+const ABOUT_STEP_LOCK = 650;
 const ABOUT_WHEEL_STEP = 30;   // px: минимальная дельта, считающаяся жестом
 // px: сколько дельты копим за время замка. Жест, пришедший во время замка, не
 // выбрасывается: дельта ждёт в накопителе и сразу даёт шаг, как только замок
@@ -45,6 +45,11 @@ let aboutWheelLastAt = 0;   // время последнего движения 
 let aboutWheelDrainTimer = 0;   // таймер, который забирает накопленную дельту
 let aboutTouchStartY = null;
 let aboutPhotosWarmed = false;
+// Флаг «в этом жесте уже листали»: зажигается первым шагом жеста (aboutStep) и
+// гасится при новом жесте (пауза колеса > 200 мс). Хвост инерции одного жеста
+// дальше одного кадра не отдаёт — фликом тачпада или прокрутом колеса до конца
+// не уехать.
+let aboutGestured = false;
 
 function isAboutShowcaseViewport() {
   return typeof window.matchMedia === 'function' &&
@@ -95,15 +100,19 @@ function aboutStep(delta) {
   const next = aboutSlideIndex + delta;
   if (next < 0 || next > aboutSlides().length - 1) return;
   aboutSlideLockedUntil = now + ABOUT_STEP_LOCK;
+  // Шаг состоялся — хвост этого жеста дальше не листает (см. wheel-обработчик).
+  aboutGestured = true;
   aboutGoToSlide(next);
 }
 
-// Накопитель колеса и его таймер: сбрасываем и при открытии, и при закрытии
-// раздела. Иначе запоздавший шаг перелистнул бы кадр сразу после открытия.
+// Накопитель колеса, таймер и флаг жеста: сбрасываем и при открытии, и при
+// закрытии раздела. Иначе запоздавший шаг перелистнул бы кадр сразу после
+// открытия, а залипший флаг «уже листали» лишил бы первый жест нового шага.
 function aboutResetWheel() {
   if (aboutWheelDrainTimer) { clearTimeout(aboutWheelDrainTimer); aboutWheelDrainTimer = 0; }
   aboutWheelAccum = 0;
   aboutWheelLastAt = 0;
+  aboutGestured = false;
 }
 
 function openAboutShowcase() {
@@ -129,14 +138,19 @@ function closeAboutShowcase() {
   unlockPageScroll();
 }
 
-// Забирает накопленную дельту, как только кадр «отпустил» жест. Без этого
-// короткий рывок (вся дельта приходит за время замка) давал бы ровно один шаг:
-// следующего события колеса, чтобы её забрать, уже не будет.
+// Забирает накопленную дельту, как только кадр «отпустил» жест. Нужна новому
+// жесту, начатому во время замка: вся его дельта пришла, пока замок держал, —
+// без забора короткий рывок дал бы ноль шагов, а следующего события колеса
+// могло уже не быть. Отдача — только одному шагу: если в этом жесте уже
+// листали (aboutGestured), остаток дельты выбрасывается, а не превращается
+// в ещё один кадр.
 function aboutDrainWheelAfterLock() {
   if (aboutWheelDrainTimer) return;
   const wait = Math.max(0, aboutSlideLockedUntil - Date.now()) + 10;
   aboutWheelDrainTimer = setTimeout(function () {
     aboutWheelDrainTimer = 0;
+    // Хвост того же жеста (шаг уже был) дальше одного кадра не отдаём.
+    if (aboutGestured) { aboutWheelAccum = 0; return; }
     if (Math.abs(aboutWheelAccum) < ABOUT_WHEEL_STEP) return;
     const delta = aboutWheelAccum > 0 ? 1 : -1;
     aboutWheelAccum = 0;
@@ -193,21 +207,26 @@ function initAboutShowcase() {
   if (!box) return;
 
   // Колесо: страницу под разделом не двигаем вообще, кадры листаем по одному.
-  // Дельта копится всегда, в том числе во время замка: иначе быстрый жест
-  // пропадал целиком (замок сбрасывал накопитель) и 1-й → 3-й кадр занимал
-  // больше секунды. Накопленное не ждёт следующего события — по истечении
-  // замка его забирает aboutDrainWheelAfterLock, поэтому серия движений даёт
-  // шаг за шагом, а не один шаг на всю серию.
+  // Один жест = один кадр: первый шаг жеста поднимает aboutGestured, и хвост
+  // инерции того же жеста дальше не листает — следующий кадр возможен только
+  // от нового жеста (пауза колеса > 200 мс) и после замка ABOUT_STEP_LOCK.
+  // Новый жест, начатый во время замка, копит дельту в накопителе, а по
+  // истечении замка её забирает aboutDrainWheelAfterLock — иначе короткий
+  // рывок пропадал бы целиком.
   box.addEventListener('wheel', function (e) {
     e.preventDefault();
     const now = Date.now();
     // Пауза больше 200 мс — это уже новый жест: остаток дельты от прошлого не
     // копим, иначе одно движение колеса через полминуты срабатывало бы сразу.
-    if (now - aboutWheelLastAt > 200) aboutWheelAccum = 0;
+    // Здесь же снимаем флаг «в жесте уже листали» — новому жесту шаг разрешён.
+    if (now - aboutWheelLastAt > 200) { aboutWheelAccum = 0; aboutGestured = false; }
     aboutWheelLastAt = now;
     aboutWheelAccum = Math.max(-ABOUT_WHEEL_ACCUM_MAX,
       Math.min(ABOUT_WHEEL_ACCUM_MAX, aboutWheelAccum + e.deltaY));
     if (now < aboutSlideLockedUntil) { aboutDrainWheelAfterLock(); return; }
+    // Хвост того же жеста дальше одного кадра не отдаём: шаг уже был (флаг),
+    // остаток дельты выбрасываем — новый кадр только от нового жеста.
+    if (aboutGestured) { aboutWheelAccum = 0; return; }
     if (Math.abs(aboutWheelAccum) < ABOUT_WHEEL_STEP) return;
     const delta = aboutWheelAccum > 0 ? 1 : -1;
     aboutWheelAccum = 0;

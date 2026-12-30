@@ -248,13 +248,25 @@ function setReviewMoreLabel(card, isClamped, isOpen) {
   moreEl.hidden = !open && !isClamped;
 }
 
+// Замер отзывов читает высоты и вычисленные стили, а у карточки вне экрана их
+// не считает content-visibility (css/style/18-reviews.css → .review-card).
+// На время замера пропуск выключаем классом .nr-reviews-measure на секции.
+function withReviewsMeasured(fn) {
+  const root = document.getElementById('reviews');
+  if (!root) { fn(); return; }
+  root.classList.add('nr-reviews-measure');
+  try { fn(); } finally { root.classList.remove('nr-reviews-measure'); }
+}
+
 // Подписи по всем карточкам сразу: сначала измеряем все (одна переклейка
 // раскладки), потом пишем подписи — иначе раскладка считалась бы на каждой карточке.
 function syncReviewsMore() {
-  const cards = document.querySelectorAll('#reviews .review-card');
-  const clamped = [];
-  cards.forEach((card) => clamped.push(isReviewTextClamped(card)));
-  cards.forEach((card, index) => setReviewMoreLabel(card, clamped[index]));
+  withReviewsMeasured(() => {
+    const cards = document.querySelectorAll('#reviews .review-card');
+    const clamped = [];
+    cards.forEach((card) => clamped.push(isReviewTextClamped(card)));
+    cards.forEach((card, index) => setReviewMoreLabel(card, clamped[index]));
+  });
 }
 
 // Общая высота свёрнутой карточки для ОБЕИХ лент — переменная --nr-review-card-h,
@@ -266,27 +278,29 @@ function syncReviewsMore() {
 // короткий нижний ряд поднимается до неё — так карточки в лентах выглядят
 // одинаковыми, а не двумя разными по высоте рядами.
 function syncReviewCardHeights() {
-  const tracks = document.querySelectorAll('#reviews .nr-marquee-track');
-  if (!tracks.length) return;
+  withReviewsMeasured(() => {
+    const tracks = document.querySelectorAll('#reviews .nr-marquee-track');
+    if (!tracks.length) return;
 
-  // Замер — на чистой раскладке: снятую переменную иначе намерили бы её же значением
-  tracks.forEach((track) => track.style.removeProperty('--nr-review-card-h'));
+    // Замер — на чистой раскладке: снятую переменную иначе намерили бы её же значением
+    tracks.forEach((track) => track.style.removeProperty('--nr-review-card-h'));
 
-  let max = 0;
-  tracks.forEach((track) => {
-    track.querySelectorAll('.review-card:not(.is-open)').forEach((card) => {
-      const textEl = card.querySelector('.review-text');
-      if (!textEl) return;
-      // Карточку в движении пропускаем: высота у неё сейчас между раскрытой и
-      // свёрнутой (js/reviews.js → setReviewOpen вешает .is-animating).
-      if (card.classList.contains('is-animating')) return;
-      // ceil: высота карточки не должна оказаться на доли пикселя меньше содержимого
-      max = Math.max(max, Math.ceil(card.getBoundingClientRect().height));
+    let max = 0;
+    tracks.forEach((track) => {
+      track.querySelectorAll('.review-card:not(.is-open)').forEach((card) => {
+        const textEl = card.querySelector('.review-text');
+        if (!textEl) return;
+        // Карточку в движении пропускаем: высота у неё сейчас между раскрытой и
+        // свёрнутой (js/reviews.js → setReviewOpen вешает .is-animating).
+        if (card.classList.contains('is-animating')) return;
+        // ceil: высота карточки не должна оказаться на доли пикселя меньше содержимого
+        max = Math.max(max, Math.ceil(card.getBoundingClientRect().height));
+      });
     });
-  });
 
-  if (!max) return;
-  tracks.forEach((track) => track.style.setProperty('--nr-review-card-h', `${max}px`));
+    if (!max) return;
+    tracks.forEach((track) => track.style.setProperty('--nr-review-card-h', `${max}px`));
+  });
 }
 
 // Ход раскрытия и сворачивания отзыва — 1s, вдвое короче прежних 2s / 1.5s

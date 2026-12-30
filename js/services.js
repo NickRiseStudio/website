@@ -5,7 +5,7 @@
 // Публичные (window): initServices, renderServices, flipServiceCard, syncServicesNav, nextService, prevService.
 // Блоки файла:
 //   • renderServices — карточки-стойки из CONFIG.services, контейнер #servicesContainer.
-//   • flipServiceCard — переворот внутреннего слоя .service-card-inner.
+//   • toggleServiceCardFlip — переворот граней карточки (лицо ↔ оборот).
 //   • Карусель на телефоне: nextService / prevService, syncServicesNav.
 //   • animations.js вешает hook на renderServices.
 // ═══════════════════════════════════════════════════════════════════════
@@ -13,11 +13,37 @@
 // --- РАЗДЕЛ УСЛУГ ---
 // Переворот карточки услуги: клик по карточке показывает обратную сторону
 // («что это такое» + «что входит»), повторный клик / кнопка «Назад» возвращает.
-// Крутится внутренний слой .service-card-inner — саму оболочку нельзя: её
-// transform'ом управляют coverflow карусели (телефон) и GSAP-появление карточек.
+// Крутятся грани .service-card-face, а не оболочка: её transform'ом управляют
+// coverflow карусели (телефон) и GSAP-появление карточек.
 function toggleServiceCardFlip(card) {
   if (!card) return;
-  card.classList.toggle('is-flipped');
+
+  /* Два класса (правила — css/style/06-services.css → «Переворот карточки
+     услуги»): is-flipped — итоговое состояние «показан оборот», is-flip-anim —
+     идёт анимация 0.7s. 3D-контекст (перспектива на .service-card-inner,
+     backface-visibility и transition на гранях) включён ТОЛЬКО под is-flip-anim:
+     пока карточка стоит (и лицом, и оборотом), она плоская, иначе Chrome
+     растеризует её текст в текстуру 3D-сцены и в имитации телефона/планшета в
+     DevTools надпись размывается. Крутятся сами грани, каждая своим
+     transform'ом: к обороту лицо 0°→180°, оборот 180°→0°, к лицу — зеркально.
+     В покое видимая грань лежит без своего поворота, поэтому после анимации
+     is-flip-anim снимается и карточка оседает в плоское состояние, внешне не
+     меняясь. */
+  const toBack = !card.classList.contains('is-flipped');
+  clearTimeout(card._nrFlipTimer);
+
+  /* Возврат в исходную точку (0°): если предыдущий переворот ещё не доиграл,
+     новый переход иначе стартовал бы с середины. Кадр между этими строками не
+     рисуется — раскладка только пересчитывается. */
+  card.classList.remove('is-flip-anim');
+  void card.offsetWidth;
+
+  card.classList.toggle('is-flipped', toBack);
+  card.classList.add('is-flip-anim');
+
+  card._nrFlipTimer = setTimeout(() => {
+    card.classList.remove('is-flip-anim');
+  }, 760);
 }
 
 function initServices() {
@@ -668,7 +694,19 @@ function updateServicesDots(withTransition = false) {
     if (!cache) cache = card.__nrCoverflow = { t: '', o: '', z: '' };
     if (transitionChanged || !cache.t) card.style.transition = transitionValue;
 
-    const nextTransform = `translate3d(${shiftX.toFixed(1)}px, 0, 0) scale(${scale.toFixed(3)}) rotateY(${rotateY.toFixed(1)}deg)`;
+    /* Центральная карточка — БЕЗ transform. Единичный 3D-набор
+       (translate3d(0,0,0) scale(1) rotateY(0deg)) всё равно делает из карточки
+       слой 3D-сцены, и в имитации телефона/планшета в DevTools её текст
+       выглядит размытым — та же причина, что у переворота карточек (см. блок
+       «Переворот карточки услуги» в css/style/06-services.css). Внешне
+       разницы нет: сдвига нет (shiftX = 0), масштаб 1, наклон 0.
+       0.03 — допуск ~9px от центра карточки шириной 290px.
+       Перспектива (1000px) стоит здесь, а не на #servicesContainer: иначе
+       контейнер держал 3D-зону вокруг всех карточек, включая центральную. */
+    const centered = Math.abs(progress) < 0.03;
+    const nextTransform = centered
+      ? 'none'
+      : `translate3d(${shiftX.toFixed(1)}px, 0, 0) perspective(1000px) scale(${scale.toFixed(3)}) rotateY(${rotateY.toFixed(1)}deg)`;
     const nextOpacity = opacity.toFixed(2);
     const nextZ = String(zIndex);
     if (cache.t !== nextTransform) { cache.t = nextTransform; card.style.transform = nextTransform; }

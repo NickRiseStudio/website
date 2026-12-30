@@ -23,21 +23,14 @@
 /* ═══════════════════════════════════════════════════════════════════════
    АНАЛОГОВЫЕ ТАКТИЛЬНЫЕ ПЕРЕКЛЮЧАТЕЛИ: RU / EN И BEFORE / AFTER
    ═══════════════════════════════════════════════════════════════════════ */
-/* 1. ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКА (RU / EN) */
+/* 1. ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКА (RU / EN)
+   Подложка, размытие и тень — общий блок «СТЕКЛО»
+   (css/style/06-services.css). Цвет рамки у капсулы прозрачный, поэтому
+   hover-рамки здесь нет. */
 #langToggleContainer {
   position: relative;
   overflow: hidden;
   transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-/* Рамка капсулы при наведении — серая (gray-700). В разметке раньше стоял
-   hover:border-amber-500/40, но янтарь с переключателя убран: акцентов на
-   странице слишком много (см. .lang-slider-pill ниже). Утилиту
-   hover:border-gray-* использовать нельзя — в собранном tailwind.css её нет,
-   а этот файл подключается после tailwind.css, поэтому id перебивает
-   border-gray-800 из разметки (без !important). */
-#langToggleContainer:hover {
-  border-color: #374151;
 }
 
 #langToggleContainer:active {

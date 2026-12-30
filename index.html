@@ -320,10 +320,9 @@
              капсулы, ползунку или уже выбранной букве — на противоположный.
              Ползунок едет по data-lang капсулы (css/style/13-switchers.css).
              Янтарного акцента здесь нет: ползунок и активная буква нейтральные
-             (см. .lang-slider-pill), поэтому и hover-рамка серая — она задана
-             в css/style/13-switchers.css (#langToggleContainer:hover), а не
-             утилитой hover:border-*: в собранном tailwind.css есть только
-             янтарный вариант. -->
+             (см. .lang-slider-pill). Подложка и тень у капсулы
+             из общего блока «СТЕКЛО» (css/style/06-services.css), цвет рамки
+             прозрачный — hover-рамки нет. -->
         <div id="langToggleContainer" class="relative inline-flex items-center bg-[#0d1017] p-0.5 sm:p-1 rounded-lg sm:rounded-xl border border-gray-800 cursor-pointer select-none transition-colors" data-lang="ru" role="group" aria-label="Язык / Language">
           <div id="langSlidePill" class="lang-slider-pill pointer-events-none"></div>
           <button type="button" id="btnLangRu" data-lang-btn="ru" aria-pressed="true" class="relative z-10 px-2 sm:px-3 py-1 text-xs font-extrabold rounded-md sm:rounded-lg cursor-pointer">RU</button>
@@ -1674,9 +1673,7 @@
         </div>
       </div>
 
-      <!-- Служебная строка, крестик и точки-индикаторы живут над кадрами -->
-      <div class="nr-about-tag" data-i18n="aboutModal.tag">STUDIO ENGINEER PROFILE // NICK RISE</div>
-
+      <!-- Крестик и точки-индикаторы живут над кадрами -->
       <button type="button" class="nr-about-close" onclick="closeAboutShowcase()" title="Закрыть" data-i18n-title="a11y.close" aria-label="Закрыть" data-i18n-aria-label="a11y.close">
         <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>

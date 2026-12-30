@@ -92,14 +92,8 @@
   width: 56px;
   height: 56px;
   border-radius: 14px;
-  /* Рамка — стеклянная кромка карточек сайта (css/style/06-services.css →
-     «СТЕКЛО»: 1px rgba(255,255,255,0.14) и блик по верхнему ребру). Подложки
-     нет: только прозрачный блюр, сквозь кнопку виден размытый контент
-     страницы. Иконка остаётся янтарной. */
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  /* Подложка, размытие и тень — общий блок «СТЕКЛО» (css/style/06-services.css),
+     рамки нет. Иконка остаётся янтарной. */
   color: #F59E0B;
   transition: color 0.3s ease,
               box-shadow 0.3s ease,
@@ -368,9 +362,9 @@ body:has(#stickyPlayerBar.active) .nr-social-rail {
   .nr-social-btn:hover,
   .nr-social-btn:focus-visible {
     color: #FDE68A;
-    /* Блик по верхнему ребру остаётся: свечение добавляется к нему, а не
-       заменяет стеклянную кромку. */
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 14px rgba(245, 158, 11, 0.35);
+    /* Тень стекла (css/style/06-services.css → «СТЕКЛО») остаётся, янтарное
+       свечение добавляется к ней. Рамки и блика по кромке нет. */
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.45), 0 0 14px rgba(245, 158, 11, 0.35);
   }
 
   .nr-social-btn:hover .nr-social-tip,

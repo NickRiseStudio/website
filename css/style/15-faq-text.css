@@ -70,28 +70,9 @@
   mask-image: radial-gradient(75vw 90% at 50% 45%, #000 35%, transparent 100%);
 }
 
-/* ═══════════════════════════════════════════════════════════════════════
-   СТЕКЛО КАРТОЧЕК FAQ
-   ═══════════════════════════════════════════════════════════════════════
-   Карточка без собственной заливки, светлая кромка и блик по верхнему
-   ребру — как у отзывов (css/style/18-reviews.css → «СТЕКЛО»): только
-   размытие, БЕЗ saturate(140%) — за карточками узор знаков вопроса, и
-   насыщенность сдвигала бы цвет стекла относительно фона секции.
-   Корпус .rack-card даёт непрозрачный градиент, поэтому перекрываем его
-   по id контейнера (1,0,0 > 0,1,0) без !important. hover-подъём остаётся
-   из css/style/06-services.css (там же правило наведения для FAQ).
-   Плотная подложка — только в @supports not, где размытия нет. */
-#faqContainer > * {
-  background: transparent;
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  #faqContainer > * { background-color: rgba(13, 17, 25, 0.94); }
-}
+/* Блика по кромке у карточек FAQ нет: он убран вместе с общим (css/style/
+   06-services.css → «СТЕКЛО»). ::after остаётся свободным. Подложка, размытие
+   и тень — там же, в общем блоке, hover-подъём — группа 8 того же файла. */
 
 /* ═══════════════════════════════════════════════════════════════════════
    LANGUAGE SWITCH VAPORIZATION & EMERGENCE ANIMATION (РАСПЫЛЕНИЕ И ПОЯВЛЕНИЕ)
@@ -158,6 +139,26 @@ span.faq-q-text.lang-vapor-in {
   transform: translate3d(0, 0, 0) !important;
   filter: blur(0px) !important;
   opacity: 1 !important;
+}
+
+/* Разделитель «вопрос → ответ»: border-t из разметки renderFaq тянулся во всю
+   ширину карточки и слева наезжал на янтарную полосу раскрытого вопроса
+   (#faqContainer > div::before, css/anim/09-faq.css). Рисуем его врезкой —
+   линия 1px отступает от краёв на величину полей карточки (px-5, на ≥640px
+   sm:px-6) и полосу не задевает. border-t гасим, чтобы линию не рисовать дважды. */
+.faq-content-wrapper > div {
+  border-top: 0;
+  background-image: linear-gradient(rgba(31, 41, 55, 0.6), rgba(31, 41, 55, 0.6));
+  background-repeat: no-repeat;
+  background-position: 1.25rem 0;
+  background-size: calc(100% - 2.5rem) 1px;
+}
+
+@media (min-width: 640px) {
+  .faq-content-wrapper > div {
+    background-position: 1.5rem 0;
+    background-size: calc(100% - 3rem) 1px;
+  }
 }
 
 /* Промокод в промо-блоке ответа FAQ (config.js → FAQ_PROMO_RU / FAQ_PROMO_EN).

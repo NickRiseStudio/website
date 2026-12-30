@@ -76,7 +76,7 @@
 #contacts .grid > .nr-contact-tap,
 #contactModal .grid > .nr-contact-tap {
   transform: translateY(-3px);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(245, 158, 11, 0.12);
+  box-shadow: 0 9px 22px rgba(0, 0, 0, 0.45), 0 0 20px rgba(245, 158, 11, 0.12);
 }
 
 #contacts .grid > a[href*="t.me"].nr-contact-tap svg,
@@ -121,7 +121,7 @@
   #contactModal .grid > a:hover,
   #contactModal .grid > button:hover {
     transform: translateY(-3px);
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 9px 22px rgba(0, 0, 0, 0.45);
   }
 
 /* Самолётик Telegram улетает и возвращается */
@@ -143,9 +143,8 @@
 
   #reviews .review-card:hover {
     transform: translateY(-8px);
-    /* Блик по верхнему ребру — из «стекла» (css/style/18-reviews.css →
-       #reviews .review-card): без него карточка под курсором теряла бы светлую
-       кромку, как у карточек треков (css/anim/06-tracks.css). */
-    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    /* Тень подъёма — от тени стекла (css/style/06-services.css → «СТЕКЛО»):
+       чуть крупнее и мягче; рамки и блика по кромке нет. */
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   }
 }

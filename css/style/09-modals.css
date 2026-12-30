@@ -504,12 +504,16 @@ body:has(#stickyPlayerBar.active) {
   padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
 }
 
+/* Тень пульта — ровно тень карточек в покое (css/style/06-services.css →
+   «СТЕКЛО», 0 5px 20px / 0.45), только зеркально вверх: пульт стоит у нижней
+   кромки. Широкое и плотное размытие (было 32px / 0.6) на тёмном фоне давало
+   видимые полосы-ступеньки 8-битного альфа-канала. */
 .sticky-player-bar.active,
 #stickyPlayerBar.active {
   transform: translate3d(0, 0, 0) !important;
   -webkit-transform: translate3d(0, 0, 0) !important;
   opacity: 1;
-  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45), 0 -2px 16px rgba(245, 158, 11, 0.14);
+  box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.45);
 }
 
 /* Без размытия подложка плотнее — как у карточек (css/style/06-services.css). */

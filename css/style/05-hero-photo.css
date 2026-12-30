@@ -54,21 +54,24 @@
      (css/style/13-switchers.css → .lang-slider-pill,
      css/style/16-track-lang.css → .track-lang-btn.is-active):
      тёмно-серый #1A202C, светлый текст, нейтральная рамка. Янтарь убран —
-     поэтому и box-shadow здесь none (раньше им было янтарное свечение). */
+     поэтому и box-shadow здесь none (раньше им было янтарное свечение).
+     Текст — второстепенный белый #D1D5DB (шкала яркости —
+     css/style/01-base.css), на наведении — первостепенный #FFFFFF. */
   background: #1A202C;
-  color: #FFFFFF;
+  color: #D1D5DB;
   border: 1px solid #4a505b;
   box-shadow: none;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 /* Наведение: БЕЗ transform. Масштаб (scale) на бейдже заставлял Chrome
    растеризовать надпись «Обо мне» отдельным слоем и ронял субпиксельное
    сглаживание — на Windows текст «сереет» и мылится. Вместо роста плитки —
    подсветка фона, как у кнопок «Отзывы»/«Контакты» (hover:bg-[#222A3A);
-   обводка при наведении убрана. */
+   обводка при наведении убрана. Текст светлеет до первостепенного #FFFFFF. */
 .hero-mask-container:hover .hero-about-badge {
   background-color: #222A3A;
+  color: #FFFFFF;
   box-shadow: none;
 }
 

@@ -1911,7 +1911,7 @@ function createTrackCard(track, { isVerticalView, currentDevice, withId = true, 
   coverImg.alt = trackTitle;
   coverImg.loading = eagerImages ? 'eager' : 'lazy';
   coverImg.decoding = 'async';
-  coverImg.className = 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300';
+  coverImg.className = 'w-full h-full object-cover group-hover:scale-110 transition-transform duration-300';
   // Если обложки нет/не загрузилась — подставляем единую заглушку «нет обложки».
   coverImg.onerror = () => { coverImg.onerror = null; coverImg.src = './image/!image_none.jpg'; };
   trackCoverBox.appendChild(coverImg);

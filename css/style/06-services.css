@@ -60,99 +60,124 @@
   text-rendering: optimizeLegibility;
 }
 
-/* ─── Тень у карточек УСЛУГ, FAQ, КОНТАКТОВ и ПРИМЕРОВ A/B ──
-   Значения повторяют тень карточек отзывов (css/style/18-reviews.css →
-   #reviews .review-card) и действуют на всех устройствах.
-
-   Почему отдельные правила, а не правка .rack-card: этот класс носят ещё и
-   модалки («Связаться», «Обо мне», калькулятор), у них своя тень. Селекторы
-   по id (1,0,0) перебивают .rack-card (0,1,0) без !important.
-
-   Наведение переопределено здесь же: у правил с id специфичность выше, чем у
-   .rack-card:hover (0,1,1), поэтому без своих hover-правил подъём карточки под
-   курсором пропал бы. translateY не трогается. Карточки треков держат те же
-   значения — менять их нужно вместе, иначе разделы разойдутся по виду. */
-#servicesContainer > *,
-#faqContainer > *,
-#contacts .rack-card {
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-/* «Популярный» тариф: тёмная часть тени — как у отзывов, а янтарная аура и
-   внутренняя подсветка остаются увеличенными: по ним карточка и опознаётся
-   как «популярная». */
-#servicesContainer > .popular-rack-card {
-  box-shadow: 0 0 20px rgba(245, 158, 11, 0.22), 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 0 16px rgba(245, 158, 11, 0.08);
-}
-
 /* ═══════════════════════════════════════════════════════════════════════
-   СТЕКЛО: КАРТОЧКИ УСЛУГ, ОТЗЫВОВ, КОНТАКТОВ И ПРИМЕРОВ A/B
-   «Стеклянная» карточка с лёгкой полупрозрачной подложкой #131824: фон под
-   ней остаётся видимым сквозь заливку — у сквозного фона это пылинки-«блики»
-   (css/anim/14-particles.css), — лёгкое размытие, светлая кромка и блик по
-   верхнему ребру. Вид общий для
-   четырёх разделов — значения менять всем вместе, иначе разделы разойдутся
-   (то же правило, что у теней выше).
+   СТЕКЛО: КАРТОЧКИ УСЛУГ, ОТЗЫВОВ, КОНТАКТОВ, FAQ, ПРИМЕРОВ A/B
+   И КНОПКИ: RU/EN В ШАПКЕ, ЯЗЫК ПРИМЕРОВ, ВК И ТГ В ПРАВОМ НИЖНЕМ УГЛУ
+   ═══════════════════════════════════════════════════════════════════════
+   Единственное место, где задан вид стекла: полупрозрачная подложка (мягкий
+   свет слева-сверху, ровный тёмный тон, синеватый оттенок), размытие фона
+   3px и тёмная тень. Рамки нет: край карточки и кнопки ничем не обводится.
+   Файлы разделов значения не повторяют — только ссылаются сюда.
 
-   Почему подложка полупрозрачная, а размытие 4px: пылинки — точки
-   радиусом 5–12px, и размытие растирает именно их (значения из замера
-   в браузере: без размытия 29–30 уровней, blur(2px) — 16–18, blur(4px) — 9,
-   blur(8px) — 4–7, blur(14px) — 0–1). Тон #131824 на 50% поднят, чтобы
-   карточки услуг и контактов (их секции без bg-[#131824], лежат на
-   глобальном #0B0D12) не читались чёрными, вровень с отзывами и FAQ, чей
-   фон как раз #131824. Блики при этом остаются видны сквозь заливку.
-   Плотная подложка — только в @supports not, где размытия нет и текст надо
-   чем-то прикрыть.
+   ПОЧЕМУ БЕЗ ГРАДИЕНТА НА ЗАТЕМНЕНИЕ: диагональный linear-gradient
+   (135deg, transparent → rgba(4, 18, 42, 0.45)) на тёмной карточке давал
+   полосы — ступеньки 8-битного альфа-канала шли параллельными линиями по
+   диагонали. Теперь фон карточки — ровный полупрозрачный цвет
+   rgba(22, 44, 73, 0.3) (он же заменяет прежние два слоя, см. ниже): ступеней
+   нет, а глубина остаётся за счёт радиального света в левом верхнем углу.
 
-   ГДЕ ЧТО ЛЕЖИТ (везде 4px и без saturate — одно стекло с отзывами и FAQ;
-   отличались только услуги, контакты и треки — у них было blur(2px)
-   saturate(140%). Лёгкая подложка #131824 — только здесь, у услуг и
-   контактов: их секции прозрачные, а у отзывов и FAQ подложку даёт сам фон
-   секции bg-[#131824]):
-     • услуги и контакты — этот блок (стойка .rack-card и .popular-rack-card);
-     • отзывы — css/style/18-reviews.css → #reviews .review-card;
-     • FAQ — css/style/15-faq-text.css → «СТЕКЛО КАРТОЧЕК FAQ» (то же);
-     • примеры A/B — css/anim/06-tracks.css → #trackListContainer > div.
-   Модалки («Обо мне», «Связаться», калькулятор) не затрагиваются:
-   селекторы идут по id секций, а не по общему .rack-card.
+   ЧТО ГДЕ ЛЕЖИТ:
+     • подложка, размытие, тень — этот блок (список селекторов ниже);
+     • подъём и тени при наведении — группа 8 этого файла,
+       css/anim/06-tracks.css, css/anim/10-contacts.css, css/style/17-contacts.css;
+     • модалки («Связаться», «Обо мне», калькулятор) не затронуты: селекторы
+       идут по id разделов, а не по общему .rack-card.
+     • блик-кромка (радиальный градиент + mask-composite на ::before) убран
+       целиком — см. комментарий ниже по файлу; у карточек FAQ копии больше нет
+       (css/style/15-faq-text.css).
 
-   Почему по id: утилиты Tailwind (.rack-card, bg-[#…], hover:bg-[#…]) имеют
+   ПОЧЕМУ ПО ID: утилиты Tailwind (.rack-card, bg-[#…], border-*) имеют
    специфичность (0,1,0) и проигрывают селектору с id (1,0,0) без !important —
    разметку и собранный tailwind.css трогать не нужно.
 
-   Размытие — единственное место backdrop-filter в проекте. Подложка
-   подобрана так, чтобы текст читался и без размытия: в браузерах без
-   backdrop-filter (@supports ниже) она просто становится плотнее.
-   Блики/тени при наведении — группа 8 ниже (там уже inset 0 1px 0).
+   РАДИУС НЕ ЗАДАЁТСЯ: у каждой цели свой (карточки .rack-card — 18px, карточки
+   треков — rounded-2xl, кнопки — свои); разметку не трогаем.
+
+   РАМКА: старые border-цвета сделаны прозрачными, ширина 1px остаётся — иначе
+   съехала бы вёрстка. Визуально рамки нет: край не обводится ничем.
+
+   «ПОПУЛЯРНЫЙ» ТАРИФ: ::before занят пульсирующей янтарной аурой
+   (css/anim/08-services.css): остаются янтарная рамка 2px и аура, а подложка,
+   размытие и тень — общие.
+
+   Без размытия (@supports not ниже) подложка плотная: иначе текст читался бы
+   на голом фоне.
    ═══════════════════════════════════════════════════════════════════════ */
 #servicesContainer > *,
-#contacts .rack-card {
-  background: transparent;
-  background-color: rgba(19, 24, 36, 0.5);
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+#servicesContainer > .popular-rack-card,
+#faqContainer > *,
+#reviews .review-card,
+#contacts .rack-card,
+#trackListContainer > div,
+.track-peek-panel > div,
+#langToggleContainer,
+#trackLangSwitcher,
+#nrSocialRail .nr-social-btn {
+  position: relative;
+  /* Слои: блик в углу + ровный полупрозрачный тон. Тон — ОДИН цвет, в нём
+     смешаны прежние «синеватый» rgba(75, 116, 156, 0.1) и «затемнение»
+     rgba(4, 18, 42, 0.28): двумя цветами в списке нельзя — background
+     принимает голый цвет только последним слоем, иначе отбрасывается всё
+     объявление и карточки остаются на своих тёмных классах (чёрные). */
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.07), transparent 60%),
+    rgba(22, 44, 73, 0.3);
+  border-color: transparent;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
 }
 
-/* «Популярный» тариф — то же стекло, но без янтарной заливки по всей
-   карточке: свет остаётся только по краям — янтарная рамка (border: 2px
-   solid #F59E0B !important), аура и внутренняя подсветка по кромке
-   (box-shadow ниже). Плотнее нельзя — за карточкой те же блики (см.
-   шапку блока). */
-#servicesContainer > .popular-rack-card {
-  background-color: rgba(19, 24, 36, 0.5);
-  box-shadow: 0 0 20px rgba(245, 158, 11, 0.22), 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 0 16px rgba(245, 158, 11, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+/* Переключателям RU / EN и языка примеров — своя, почти чёрная подложка.
+   Под буквами лежит плоский серый ползунок #1A202C (css/style/13-switchers.css
+   → .lang-slider-pill, css/style/16-track-lang.css → .track-lang-pill), а общая
+   подложка карточек по цвету почти такая же — выбранная сторона сливалась с
+   корпусом капсулы. Цвета взяты те, что изначально стояли в разметке
+   (bg-[#0d1017] у RU / EN и bg-[#090C12] shadow-inner у языка примеров):
+   на таком корпусе плашка снова читается. Внутренняя тень (inset) — вместо
+   утилиты shadow-inner, которую перебивает селектор с id. */
+#langToggleContainer {
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.05), transparent 60%),
+    rgba(13, 16, 23, 0.94);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55), 0 5px 20px rgba(0, 0, 0, 0.45);
 }
+
+#trackLangSwitcher {
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.05), transparent 60%),
+    rgba(9, 12, 18, 0.94);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55), 0 5px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* «Популярный» тариф: янтарная аура и внутренняя подсветка остаются, тёмная
+   тень — та же, что у соседних карточек. */
+#servicesContainer > .popular-rack-card {
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.22), 0 5px 20px rgba(0, 0, 0, 0.45), inset 0 0 16px rgba(245, 158, 11, 0.08);
+}
+
+/* Блика по кромке нет: край карточки и кнопки не обводится ничем. Он был на
+   ::before (радиальный градиент + mask-composite, 2px у карточек и 1px у кнопок)
+   и убран целиком — вместе с копией для FAQ в css/style/15-faq-text.css.
+   Если понадобится вернуть: ::before у всех целей свободен (у «популярного»
+   тарифа — занят янтарной аурой, css/anim/08-services.css), у карточек FAQ
+   свободен ::after (::before там — янтарная полоса раскрытого вопроса,
+   css/anim/09-faq.css), и inset обязательно с единицей (inset: 0). */
 
 /* Без размытия подложка плотная: backdrop-filter не работает, и держать текст
-   на голом фоне нельзя. Отзывы и треки — те же @supports в своих файлах
-   (см. шапку блока). */
+   на голом фоне нельзя. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   #servicesContainer > *,
   #servicesContainer > .popular-rack-card,
-  #contacts .rack-card {
-    background-color: rgba(13, 17, 25, 0.94);
+  #faqContainer > *,
+  #reviews .review-card,
+  #contacts .rack-card,
+  #trackListContainer > div,
+  .track-peek-panel > div,
+  #langToggleContainer,
+  #trackLangSwitcher,
+  #nrSocialRail .nr-social-btn {
+    background: rgba(13, 17, 25, 0.94);
   }
 }
 
@@ -189,13 +214,34 @@
 /* ── Переворот карточки услуги (клик по карточке) ──────────────────────────
    Сама оболочка карточки (#servicesContainer > *) остаётся неподвижной: её
    transform'ом управляют coverflow карусели на телефоне и GSAP при появлении
-   на планшете/ПК. Крутится внутренний слой .service-card-inner.
+   на планшете/ПК. Не крутится и .service-card-inner — поворачивается каждая
+   грань (.service-card-face) своим transform'ом.
 
    Грани лежат в одной grid-ячейке (grid-area: 1 / 1) — так высота карточки
    равна большей из сторон (front/back), и при перевороте ничего не «сжимается».
-   Обе грани получают .service-card-face; задняя — backface-visibility: hidden,
-   чтобы не просвечивала сквозь переднюю. */
-#servicesContainer > * {
+   Обе грани получают .service-card-face.
+
+   ДВА КЛАССА, их вешает js/services.js → toggleServiceCardFlip:
+     • is-flipped   — карточка показывает ОБОРОТ (логическое состояние, живёт
+                      до следующего клика);
+     • is-flip-anim — идёт анимация переворота (0.7s).
+   3D-КОНТЕКСТ (перспектива на .service-card-inner, backface-visibility и
+   transition на гранях) ЕСТЬ ТОЛЬКО ПОД is-flip-anim. В покое — и когда
+   показано лицо, и когда показан оборот — его нет: с постоянным 3D-контекстом
+   Chrome растеризует содержимое карточки в текстуру 3D-сцены, и в имитации
+   телефона/планшета в DevTools надпись размывается. preserve-3d не нужен:
+   перспектива .service-card-inner действует на грани (они — её прямые дети), а
+   поворачиваются они каждая своим transform'ом, общей 3D-сцены на карточке нет.
+
+   ПОЧЕМУ ОБА НАПРАВЛЕНИЯ ОДИНАКОВЫ. Значения покоя — это и есть концы перехода:
+   у видимой грани поворота нет (0°), у спрятанной — 180°. К обороту лицо едет
+   0° → 180°, оборот 180° → 0°; к лицу — зеркально. Лицо на время анимации НЕ
+   прячется (visibility: hidden остаётся только в покое, см.
+   :not(.is-flip-anim) ниже): иначе его текст исчезал бы мгновенно и был бы
+   виден один доворот оборота. Итог анимации совпадает с покоем (у видимой
+   грани transform в конце — none), поэтому снятие is-flip-anim по таймеру
+   не видно. */
+#servicesContainer > *.is-flip-anim .service-card-inner {
   perspective: 1200px;
 }
 
@@ -205,9 +251,6 @@
   display: grid;
   grid-template-columns: 1fr;
   grid-template-rows: 1fr;
-  transform-style: preserve-3d;
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 
 .service-card-face {
@@ -215,23 +258,52 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+}
+
+/* ── ПОКОЙ ──────────────────────────────────────────────────────────────── */
+/* Лицо: оборот отвёрнут от зрителя (−180°) и скрыт.
+   Минус обязателен: к обороту лицо едет 0°→180°, а оборот −180°→0° — обе
+   грани в одну сторону, как жёсткая карточка. С плюсом (180°→0°) они шли бы
+   навстречу, сходились в одной плоскости на 90° и переворот читался бы как
+   «складывание» на пол-оборота, а не полный доворот. */
+.service-card-face--back {
+  visibility: hidden;
+  transform: rotateY(-180deg);
+}
+
+/* Оборот: лицо отвёрнуто (180°) и скрыто, оборот лежит без своего поворота. */
+#servicesContainer > *.is-flipped .service-card-face--front {
+  transform: rotateY(180deg);
+}
+
+#servicesContainer > *.is-flipped:not(.is-flip-anim) .service-card-face--front {
+  visibility: hidden;
+}
+
+#servicesContainer > *.is-flipped .service-card-face--back {
+  visibility: visible;
+  transform: none;
+}
+
+/* ── АНИМАЦИЯ ПЕРЕВОРОТА (is-flip-anim) ─────────────────────────────────── */
+/* Переход и 3D живут только под is-flip-anim: снятие класса в конце анимации
+   не «докручивает» карточку обратно и возвращает плоский слой. */
+#servicesContainer > *.is-flip-anim .service-card-face {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.service-card-face--back {
-  transform: rotateY(180deg);
-}
-
-#servicesContainer > *.is-flipped .service-card-inner {
-  transform: rotateY(180deg);
+/* Оборот виден на всём пути (в начале он просто отвёрнут от зрителя). */
+#servicesContainer > *.is-flip-anim .service-card-face--back {
+  visibility: visible;
 }
 
 /* Клики принимает только видимая грань. Иначе у перевёрнутой карточки лицевая
-   сторона (спрятана backface-visibility, но остаётся в той же 3D-зоне) зеркалит
-   свою кнопку «Заказать» в левый нижний угол оборота и в браузерах всё равно
-   ловит клики — тогда нажатие в левом нижнем углу перевёрнутой карточки
-   открывало расчёт (js/calculator.js → openPriceCalcForService). */
+   сторона (спрятана visibility: hidden, но занимает ту же grid-ячейку и лежит
+   поверх/под) всё равно ловит клики — тогда нажатие в левом нижнем углу
+   перевёрнутой карточки открывало расчёт (js/calculator.js →
+   openPriceCalcForService) вместо возврата к лицу. */
 .service-card-face--back {
   pointer-events: none;
 }
@@ -240,6 +312,23 @@
 }
 #servicesContainer > *.is-flipped .service-card-face--back {
   pointer-events: auto;
+}
+
+/* ── «ПРИЗРАК» КНОПКИ СКРЫТОЙ ГРАНИ ───────────────────────────────────────
+   У обеих кнопок граней (.service-card-order-btn — лицо, .service-card-back-btn
+   — оборот) в разметке стоит Tailwind-утилита transition-all, а в Tailwind v4
+   она задаёт transition-property: all. visibility — ПЕРЕХОДНОЕ свойство: по
+   спецификации при переходе visible → hidden значение остаётся visible всю
+   длительность перехода (здесь duration-200 = 200 мс). Поэтому в момент, когда
+   карточка оседает и скрытая грань получает visibility: hidden, её кнопка ещё
+   200 мс остаётся видимой и рисуется поверх второй грани (они лежат в одной
+   grid-ячейке, оборот — позже в DOM): при возврате к лицу на основной стороне
+   на миг проступает «Назад», при перевороте на оборот — «Заказать».
+   Перечисляем переходные свойства явно (цвета и тень — ховер, transform —
+   active:scale-95). Тот же приём уже применён в студийной теме
+   (css/style/22-studio.css), но в index.html она не подключается. */
+#servicesContainer .transition-all {
+  transition-property: background-color, border-color, color, opacity, transform, box-shadow;
 }
 
 /* Кнопка «Назад» на обратной стороне карточки услуги */
@@ -469,9 +558,13 @@
 /* ═══ 6. ТЕЛЕФОН (max-width: 639.98px) ══════════════════════════════════════ */
 
 @media (max-width: 639.98px) {
+  /* Перспективы карусели (perspective: 1000px) здесь больше нет: она
+     переехала в саму трансформацию карточек (js/services.js → updateServicesDots
+     добавляет perspective(1000px) в transform). Иначе контейнер держал 3D-зону
+     вокруг ВСЕХ карточек, включая центральную: её текст растеризовался в
+     текстуру 3D-сцены и в имитации телефона в DevTools выглядел размытым.
+     Наклон соседних карточек остался прежним — 1000px, как и было. */
   #servicesContainer {
-    perspective: 1000px;
-    perspective-origin: center center;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: calc(50vw - 145px);
     padding-left: calc(50vw - 145px) !important;
@@ -488,9 +581,13 @@
     scroll-snap-stop: always;
     margin-right: -36px;
     transform-origin: center center;
-    will-change: transform, opacity, z-index;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
+    /* НИ will-change, НИ backface-visibility карточке не нужны. Наклон карусели —
+       максимум ±15° (rotateY в js/services.js → updateServicesDots), изнанка
+       никогда не показывается, а оба свойства держали карточку в постоянном
+       композитном слое: в имитации телефона в DevTools её текст мылился, пока
+       карточку не тронешь листанием (при прокрутке слой перерисовывается и
+       на миг становится чётким). Плавность свайпа от этого не страдает:
+       трансформация всё равно меняется на каждом кадре прокрутки. */
     touch-action: auto;
   }
   .service-mobile-card:last-child {
@@ -520,29 +617,31 @@
    тёмная тень подъёма. */
 @media (hover: hover) and (pointer: fine) {
   .rack-card:hover {
-    box-shadow: 0 28px 55px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
 
   /* «Популярный» тариф: янтарное свечение у него постоянное (см. блок выше),
      при наведении оно не усиливается — только тень подъёма. */
   .popular-rack-card:hover {
-    box-shadow: 0 0 20px rgba(245, 158, 11, 0.22), 0 18px 36px rgba(0, 0, 0, 0.8), inset 0 0 16px rgba(245, 158, 11, 0.08);
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.22), 0 12px 26px rgba(0, 0, 0, 0.6), inset 0 0 16px rgba(245, 158, 11, 0.08);
   }
 
   #servicesContainer > *:hover,
   #faqContainer > *:hover,
   #contacts .rack-card:hover {
-    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   }
 
   #servicesContainer > .popular-rack-card:hover {
-    box-shadow: 0 0 20px rgba(245, 158, 11, 0.22), 0 10px 22px rgba(0, 0, 0, 0.4), inset 0 0 16px rgba(245, 158, 11, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.22), 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 0 16px rgba(245, 158, 11, 0.08);
   }
 }
 
 /* ═══ 9. «УМЕНЬШИТЬ ДВИЖЕНИЕ» ═══════════════════════════════════════════════ */
 
-/* Уважение к системной настройке «уменьшить движение»: без 3D-анимации */
+/* Уважение к системной настройке «уменьшить движение»: без 3D-анимации.
+   Селектор с id — иначе (0,1,0) проигрывает правилу перехода переворота
+   (#servicesContainer > *.is-flip-anim .service-card-face, 1,2,0). */
 @media (prefers-reduced-motion: reduce) {
-  .service-card-inner { transition: none; }
+  #servicesContainer > *.is-flip-anim .service-card-face { transition: none; }
 }

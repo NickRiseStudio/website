@@ -67,27 +67,16 @@
 
 #trackListSwipeViewport.nr-swipe-active .track-peek-panel { display: grid; }
 
-/* У карточек треков «спокойная» тень — ровно та же, что у
-   карточек отзывов (css/style/18-reviews.css → #reviews .review-card) и у услуг,
-   FAQ, контактов: без неё в спокойном состоянии карточки выглядят плоскими.
-   Панели соседних страниц перечислены в том же селекторе: во время свайпа в
-   них лежат копии тех же карточек, и без этого «приезжающая» страница была бы
-   без тени — то есть отличалась от текущей.
+/* Подложка, размытие и тень карточек треков — общий блок «СТЕКЛО»
+   (css/style/06-services.css): здесь только переходы, значения не дублируются.
+   Панели соседних страниц стоят в том же селекторе: во время свайпа в них лежат
+   копии тех же карточек, и «приезжающая» страница должна выглядеть так же.
    Выбранный трек отличается только рамкой (ниже): ни свечения, ни
-   янтарной тонировки фона у него нет. */
+   янтарной тонировки фона у него нет. Hover-фон — группа 8. */
 #trackListContainer > div,
 .track-peek-panel > div {
   position: relative;
   transition: transform 0.42s var(--nr-ease), border-color 0.35s ease, background-color 0.35s ease, box-shadow 0.42s ease;
-  /* Стекло (общий вид и значения — css/style/06-services.css → «СТЕКЛО»):
-     без собственной заливки, лёгкое размытие фона и светлая кромка. Фон в
-     разметке задан утилитой bg-[#0B0E15] (0,1,0) — селектор с id её
-     перебивает; hover-фон — группа 8 ниже. */
-  background: transparent;
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
 }
 
 #trackListContainer > div::after {
@@ -126,13 +115,6 @@
 #trackListContainer > div.nr-track-selected,
 .track-peek-panel > div.nr-track-selected {
   border-color: var(--nr-amber);
-}
-
-/* Без размытия подложка плотнее — как у услуг и контактов (см. шапку блока
-   «СТЕКЛО» в css/style/06-services.css). */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  #trackListContainer > div,
-  .track-peek-panel > div { background-color: rgba(13, 17, 25, 0.94); }
 }
 
 /* Активный трек */
@@ -540,11 +522,10 @@
 @media (hover: hover) and (pointer: fine) {
   #trackListContainer > div:hover {
     transform: translateY(-4px);
-    /* Наведение — как у карточек отзывов (css/style/18-reviews.css →
-       #reviews .review-card:hover): тень подъёма тоже короткая и мягкая.
-       Янтарного свечения по краям нет — только тёмная тень. Блик по верхнему
-       ребру — из «стекла» (группа 1 выше). */
-    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    /* Тень подъёма — от тени стекла (css/style/06-services.css → «СТЕКЛО»), как
+       у карточек отзывов (css/anim/10-contacts.css). Янтарного свечения по краям
+       нет и рамки нет — только тёмная тень. */
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   }
 
   /* Фон при наведении — вместо утилиты hover:bg-[#0F131E] из разметки: её
