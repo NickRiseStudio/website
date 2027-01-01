@@ -103,7 +103,7 @@ function animateScrollBlock(selectorOrEls, options = {}) {
         delay: itemDelay,
         ease: ease,
         overwrite: 'auto',
-        clearProps: clearProps,
+        ...(clearProps ? { clearProps } : {}),
         scrollTrigger: {
           trigger: trigEl,
           start: dynamicStart,
